@@ -1,0 +1,72 @@
+@import "tailwindcss" source("../");
+
+@theme {
+  --color-canvas: #F2F0EB;
+  --color-paper: #FAF9F6;
+  --color-ink: #101010;
+  --color-secondary: #525252;
+  --color-accent: #FF5000;
+  --color-dark: #121212;
+  --color-line: #B8B5AF;
+  --spacing: .25rem;
+  --text-display: clamp(3rem, 8vw, 7rem);
+  --text-section: clamp(2rem, 4vw, 3.5rem);
+  --text-label: clamp(.6875rem, 1vw, .8125rem);
+}
+
+@theme inline {
+  --font-sans: var(--space-grotesk), sans-serif;
+  --font-display: var(--anton), Impact, sans-serif;
+  --font-mono: var(--plex-mono), monospace;
+}
+
+@layer base {
+  body { @apply bg-canvas text-ink font-sans; }
+  h1, h2 { @apply font-display uppercase leading-none; }
+  h1 { @apply text-display; }
+  h2 { @apply text-section; }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 7px var(--color-paper);
+  }
+  :disabled { cursor: not-allowed; }
+  ::selection { @apply bg-accent text-ink; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .wrap {
+    width: min(100% - 2 * clamp(1rem, 4vw, 5rem), 96rem);
+    margin-inline: auto;
+  }
+  .technical {
+    @apply font-mono text-label font-medium uppercase tracking-wider;
+  }
+  .stripes {
+    display: inline-flex;
+    transform: skewX(-36deg);
+    gap: .1em;
+    font-size: clamp(1rem, 1em, 2rem);
+    margin-inline: .25em;
+  }
+  .stripes i { @apply bg-accent; width: .21em; height: .65em; }
+  .button {
+    @apply inline-flex min-h-12 items-center justify-center gap-3 bg-accent px-6 py-3 font-bold text-ink;
+    @apply enabled:cursor-pointer enabled:hover:bg-dark enabled:hover:text-paper enabled:active:translate-y-px;
+  }
+  .badge { @apply inline-block border border-ink px-3 py-1; }
+  .field { @apply grid min-w-0 gap-2 font-semibold; }
+  .field :is(input, textarea, select) {
+    @apply w-full min-w-0 min-h-12 border border-secondary bg-paper p-3 font-normal;
+    @apply enabled:hover:border-ink focus:border-ink placeholder:text-secondary;
+  }
+  .field textarea { resize: vertical; }
+  .button:disabled, .field :disabled { @apply bg-line text-ink; }
+}

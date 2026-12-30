@@ -1,0 +1,75 @@
+.shell {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.bar, .organizer, .status {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1vw, 16px);
+}
+
+.bar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-block: 12px;
+}
+
+.organizer {
+  font-size: clamp(.6875rem, 1vw, .875rem);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.organizer strong {
+  font-size: 2.35em;
+  letter-spacing: -.055em;
+}
+
+.organizer span {
+  border-left: 1px solid var(--color-line);
+  padding-left: 1em;
+}
+
+.status::before {
+  content: "";
+  background: var(--color-accent);
+  width: .75em;
+  height: .75em;
+}
+
+.lab {
+  position: relative;
+  min-height: 22rem;
+  background: url("/images/Still.webp") center 42% / cover no-repeat;
+  container-type: size;
+}
+
+.title {
+  position: absolute;
+  top: 17%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  width: min(43cqw, 75cqh);
+  font-size: min(2.2cqw, 3.8cqh);
+  font-weight: 700;
+  letter-spacing: -.04em;
+}
+
+.title img { width: 100%; }
+.title p { margin-top: .25em; }
+
+@container (aspect-ratio > 16/9) {
+  .title { top: 16%; width: min(40cqw, 72cqh); }
+}
+
+@media (orientation: portrait) {
+  .lab { background-image: url("/images/Mobile.webp"); }
+  .title {
+    width: min(74cqw, 49cqh);
+    font-size: min(4cqw, 2.6cqh);
+    top: 21%;
+  }
+}
