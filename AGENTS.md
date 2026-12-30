@@ -4,7 +4,11 @@
 
 IEEE Dibrugarh University Student Branch runs this technology festival. Visitors should find reliable event information, notices and registration links quickly. Approved organizers should be able to publish from a phone. Read docs/UDVAB-3.0-PRD.pdf (launch scope version 1.1), README.md and the relevant reference images before changing a feature. The README describes the original hybrid hero kit.
 
-Phase 01 establishes the app, temporary homepage and development-only /design-system. Respect phase boundaries. Wait for approval before implementing the full homepage, scene, organizer tools, authentication or data layer. Reference dates, venues, artwork, event names and copy are illustrative. Confirm content and obtain official IEEE branding before launch.
+Phase 02 covers public homepage and navigation, static hero imagery and typed sample content. Keep /design-system development-only. Wait for approval before implementing the interactive scene, full event pages, organizer tools, authentication or data layer. Reference dates, venues, artwork, event names and copy are illustrative. Confirm content and obtain official IEEE branding before launch.
+
+## Human-operated workflow
+
+The human developer handles all terminal commands, dependency installation, Git operations and routine verification. Stay on the existing develop branch. Do not run shell commands, Git, installs, builds, lint, tests or servers. Use direct file editing and inspect only necessary files. Provide concise manual commands for the developer at handoff. The commands below are for the human developer.
 
 ## Development
 

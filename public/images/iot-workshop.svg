@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <pattern id="holes" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="2" fill="#bd3800"/>
+    </pattern>
+    <g id="traces" fill="none" stroke="#121212" stroke-width="5">
+      <path d="M-60-98v-60l-55-55v-95M-30-98v-81M0-98v-45l90-90v-80M30-98v-30l99-99h220M60-98v-18l64-64h48"/>
+      <circle cx="-30" cy="-187" r="8"/><circle cx="180" cy="-180" r="8"/>
+      <path stroke="#faf9f6" stroke-width="13" d="M-60-89v-24m30 24v-24m30 24v-24m30 24v-24m30 24v-24"/>
+    </g>
+  </defs>
+  <rect width="800" height="450" fill="#ff5000"/>
+  <rect width="800" height="450" fill="url(#holes)"/>
+  <g transform="translate(400 225) rotate(15)">
+    <use href="#traces"/><use href="#traces" transform="rotate(90)"/>
+    <use href="#traces" transform="rotate(180)"/><use href="#traces" transform="rotate(270)"/>
+    <rect x="-95" y="-95" width="190" height="190" fill="#121212"/>
+    <rect x="-78" y="-78" width="156" height="156" fill="none" stroke="#525252" stroke-width="3"/>
+    <path d="M-56-17q56-54 112 0M-36 4Q0-30 36 4M-18 24Q0 7 18 24" stroke="#faf9f6" stroke-width="10" fill="none"/>
+    <circle cy="43" r="8" fill="#ff5000"/>
+  </g>
+</svg>
