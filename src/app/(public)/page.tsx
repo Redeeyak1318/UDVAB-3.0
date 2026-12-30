@@ -1,4 +1,5 @@
 import { Navigation } from "@/components/layout/Navigation";
+import { HomeMotion } from "@/components/home/HomeMotion";
 import { Footer } from "@/components/layout/Footer";
 import { Hero, Announcement } from "@/components/home/Hero";
 import { FeaturedEvents } from "@/components/home/Events";
@@ -12,12 +13,13 @@ export default function Home() {
       <a className="skip" href="#events">Skip to events</a>
       <Navigation />
       <main>
-        <Hero />
+        <div className="hero-track"><Hero /></div>
         <Announcement />
         <FeaturedEvents />
         <FestivalInfo />
       </main>
       <Footer />
+      <HomeMotion />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { ArrowDown, ArrowRight, Megaphone } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { IndustrialStripes } from "@/components/ui";
 import { updates } from "@/mocks/home";
+import { HeroEnvironment } from "@/components/scene/HeroEnvironment";
 
 export function Hero() {
   return (
@@ -13,8 +14,7 @@ export function Hero() {
         <div className="markings" aria-hidden><IndustrialStripes /><IndustrialStripes /></div>
       </div>
       <div className="stage">
-        {/* Keep the future aligned lab/canvas layer independent of live controls. */}
-        <div className="environment" aria-hidden />
+        <HeroEnvironment />
         <a href="#events" className="explore">Explore Events <ArrowDown aria-hidden /></a>
       </div>
     </section>
