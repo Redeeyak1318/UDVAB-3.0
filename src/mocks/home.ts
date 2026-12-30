@@ -1,4 +1,4 @@
-type FestivalEvent = {
+export type FestivalEvent = {
   id: string;
   title: string;
   category: string;
@@ -20,7 +20,7 @@ export const featuredEvents: readonly FestivalEvent[] = [
     id: "robo-race",
     title: "Robo Race",
     category: "Robotics",
-    image: "/images/Still.webp",
+    image: "/images/events/robo-race.webp",
     description: "Build a robot and guide it through a timed obstacle course. Balance speed with precision on each turn.",
   },
   {
@@ -28,7 +28,7 @@ export const featuredEvents: readonly FestivalEvent[] = [
     id: "code-sprint",
     title: "Code Sprint",
     category: "Programming",
-    image: "/images/code-sprint.svg",
+    image: "/images/events/code-sprint.webp",
     description: "Solve a series of programming challenges against the clock. Test your solutions against tricky inputs.",
   },
   {
@@ -36,7 +36,7 @@ export const featuredEvents: readonly FestivalEvent[] = [
     id: "iot-workshop",
     title: "IoT Workshop",
     category: "Electronics",
-    image: "/images/iot-workshop.svg",
+    image: "/images/events/iot-workshop.webp",
     description: "Connect a sensor to a microcontroller and learn how to send its readings to a connected device.",
   },
 ];

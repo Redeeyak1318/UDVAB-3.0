@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" stroke="#b8b5af" opacity=".55"/>
+    </pattern>
+    <g id="pivot" stroke="#101010" stroke-width="2" fill="#faf9f6">
+      <circle r="32"/>
+      <circle r="23" fill="#f2f0eb"/>
+      <circle r="14" stroke="#ff5000" stroke-width="5"/>
+      <path d="M-6 0H6M0-6V6M0-29v4M0 25v4M-29 0h4M25 0h4"/>
+    </g>
+    <path id="cross" d="M-9 0H9M0-9V9" stroke="#ff5000" stroke-width="2"/>
+  </defs>
+  <path fill="url(#grid)" d="M0 0H640V360H0z"/>
+  <g stroke="#525252" stroke-width="1">
+    <path d="M40 310H600M60 73h64M60 310V73M54 79l12-12M54 316l12-12M210 330H485M210 321v18M485 321v18"/>
+    <path stroke-dasharray="5 5" d="M210 46v278M105 73h456M485 48v274M133 242h380M108 126h448"/>
+  </g>
+  <g stroke="#ff5000" stroke-width="1.6">
+    <path d="M110 242a100 100 0 0 1 176-65M283 50a122 122 0 0 1-42 120" stroke-dasharray="6 4"/>
+    <path d="M277 176l10 3-1-11M234 168l6 4 2-9"/>
+    <path d="M324 159h61l48 48h110M168 242h-53l-24 24H76"/>
+    <circle cx="324" cy="159" r="3"/><circle cx="168" cy="242" r="3"/>
+  </g>
+  <g stroke="#101010" stroke-width="2.5" fill="#faf9f6" stroke-linejoin="round">
+    <path d="M114 310v-11h192v11zM130 299l13-29h134l13 29zM144 270v-12h132v12z"/>
+    <path d="M152 258l12-32a49 49 0 0 1 92 0l12 32z"/>
+    <path d="M166 99Q106 150 164 227M166 106Q116 151 167 220" fill="none"/>
+    <path d="M178 252L133 82l56-17 58 165z"/>
+    <path d="M181 213l-28-99 29-9 36 93-9 9z" fill="#f2f0eb"/>
+    <path d="M173 122l21 72" stroke="#ff5000" stroke-width="7"/>
+    <path d="M160 49l48-9 210 51 12 22-13 25-60-4-208-34z"/>
+    <path d="M203 58l151 34-5 20-149-26z" fill="#f2f0eb"/>
+    <path d="M217 72l119 27" stroke="#ff5000" stroke-width="5"/>
+    <path d="M180 43Q198 18 257 38l128 33 14 23M186 46Q203 26 255 44l125 33 9 14" fill="none"/>
+    <path d="M399 92l48 5 42 9-8 42-45-8-43-15z"/>
+    <path d="M445 98l-9 41M456 100l-9 42"/>
+    <path d="M465 126h40v40h-40zM459 166h52v14h-52z"/>
+    <path d="M465 180l-18 25 11 37h10l-6-32 18-30zM505 180l18 25-11 37h-10l6-32-18-30z"/>
+    <path d="M458 242h10M502 242h10" stroke="#ff5000" stroke-width="6"/>
+  </g>
+  <use href="#pivot" x="210" y="242"/>
+  <use href="#pivot" x="161" y="73"/>
+  <use href="#pivot" transform="translate(405 111) scale(.76)"/>
+  <use href="#pivot" transform="translate(485 126) scale(.67)"/>
+  <path d="M151 293l10-17h9l-10 17zm16 0 10-17h9l-10 17zm16 0 10-17h9l-10 17z" fill="#ff5000"/>
+  <g font-family="monospace" font-size="12" letter-spacing="1" fill="#525252">
+    <text x="360" y="301">FIG. 01 / ROBOTIC ARM</text>
+    <text x="371" y="59">ELBOW</text>
+    <text x="525" y="160">WRIST</text>
+  </g>
+  <use href="#cross" x="20" y="20"/><use href="#cross" x="620" y="20"/>
+  <use href="#cross" x="20" y="340"/><use href="#cross" x="620" y="340"/>
+</svg>

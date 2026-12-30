@@ -1,8 +1,10 @@
 import { Navigation } from "@/components/layout/Navigation";
 import { Footer } from "@/components/layout/Footer";
 import { Hero, Announcement } from "@/components/home/Hero";
-import { FeaturedEvents, FestivalInfo } from "@/components/home/Events";
+import { FeaturedEvents } from "@/components/home/Events";
+import { FestivalInfo } from "@/components/home/FestivalInfo";
 import "./home.css";
+import "./sections.css";
 
 export default function Home() {
   return (

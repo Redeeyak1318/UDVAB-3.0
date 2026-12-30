@@ -142,7 +142,7 @@
   .event-heading hr { flex: 1; border-color: var(--color-secondary); }
   .event-heading a { font-size: clamp(1rem, 1.6vw, 1.75rem); }
   .event-heading a, .event .technical:first-child { color: var(--rust); font-weight: 700; }
-  .event-heading a:hover, .festival-info a:hover strong { text-decoration: underline; }
+  .event-heading a:hover { text-decoration: underline; }
   .event {
     border: 1px solid var(--color-line);
     background: var(--color-paper);
@@ -152,15 +152,17 @@
   .event-art { position: relative; aspect-ratio: 16/9; overflow: hidden; background: var(--color-dark); }
   .event-art img { object-fit: cover; transition: transform .35s; }
   .event:hover img, .event:focus-within img { transform: scale(1.035); }
-  .event-body { padding: clamp(1rem, 1.5vw, 2rem) clamp(1rem, 1.5vw, 2rem) 0; }
+  .event-body { padding: clamp(1.25rem, 1.85vw, 2.25rem) clamp(1.25rem, 1.85vw, 2.25rem) 0; }
+  .event-category span { color: var(--color-accent); margin-inline: .35rem; }
   .event h3 {
     font: 400 clamp(2rem, 3vw, 3.5rem)/1.1 var(--anton), sans-serif;
     text-transform: uppercase;
-    margin-block: .65rem 1.2rem;
+    margin-block: .8rem 1.45rem;
   }
-  .event li { gap: .7rem; }
+  .event li { gap: .8rem; color: var(--color-secondary); }
   .event li svg { width: 18px; height: 18px; }
-  .event .badge { margin-block: 1.25rem; }
+  .event-status { margin-block: 1.5rem; }
+  .event-status .badge { background: var(--color-canvas); border: 0; border-left: 3px solid var(--color-accent); }
   .event summary {
     list-style: none;
     cursor: pointer;
@@ -171,24 +173,6 @@
   .event summary::-webkit-details-marker { display: none; }
   .event summary:hover { color: var(--rust); }
   .event details[open] svg { transform: rotate(45deg); }
-  .festival-info {
-    display: grid;
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 3rem 5vw;
-    padding-block: clamp(3rem, 6vw, 7rem);
-  }
-  .festival-info section { border-top: 1px solid; padding-top: 1.5rem; }
-  .festival-info h2 { margin-bottom: 1.5rem; font-size: clamp(2rem, 3vw, 3rem); }
-  .festival-info p { max-width: 58ch; color: var(--color-secondary); margin-block: .5rem 1rem; }
-  .festival-info a {
-    display: grid;
-    grid-template-columns: 1fr auto auto;
-    gap: .65rem;
-    align-items: center;
-    padding-block: .85rem;
-    border-top: 1px solid var(--color-line);
-  }
-  .foot { padding-block: 2.5rem; gap: 2rem; flex-wrap: wrap; justify-content: space-between; }
   .foot a { display: inline-flex; align-items: center; gap: .25em; min-height: 44px; }
   @media (max-width: 68rem) {
     .mast nav { margin: 0; padding-right: 9rem; gap: 1rem; }
@@ -233,7 +217,6 @@
     .bulletin strong, .bulletin p { border: 0; border-left: 1px solid var(--color-line); padding-left: .85rem; }
     .bulletin strong { font-size: 1.45rem; }
     .bulletin p { line-height: 1.2; }
-    .festival-info { grid-template-columns: minmax(0,1fr); }
   }
   @media (max-width: 40rem) {
     .event-heading { flex-wrap: wrap; justify-content: space-between; padding-block: 1rem; }
@@ -241,7 +224,5 @@
     .event-heading a { font-size: .875rem; }
     .event-heading a svg { width: 16px; }
     .event-heading hr { display: none; }
-    .foot { flex-direction: column; align-items: start; gap: 1rem; }
-    .festival-info a span { font-size: .875rem; }
   }
 }
