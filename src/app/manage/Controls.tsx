@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useFormStatus } from "react-dom";
 import { ArrowUpRight, LoaderCircle, LogOut, RotateCw } from "lucide-react";
-import { signIn, signOut, switchAccount } from "./actions";
+import { invitationSignIn, invitationSwitch, signIn, signOut, switchAccount } from "./actions";
 
 type Mode = "login" | "logout" | "switch";
 const actions = { login: signIn, logout: signOut, switch: switchAccount };
@@ -18,8 +18,10 @@ function Submit({ mode }: { mode: Mode }) {
   </button>;
 }
 
-export function AccountAction({ mode }: { mode: Mode }) {
-  return <form action={actions[mode]}><Submit mode={mode} /></form>;
+export function AccountAction({ mode, invitation = false }: { mode: Mode; invitation?: boolean }) {
+  const action = invitation && mode === "login" ? invitationSignIn
+    : invitation && mode === "switch" ? invitationSwitch : actions[mode];
+  return <form action={action}><Submit mode={mode} /></form>;
 }
 
 export function HistoryGuard() {

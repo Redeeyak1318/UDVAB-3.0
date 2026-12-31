@@ -1,0 +1,96 @@
+import { CalendarClock, CalendarDays, CheckCheck, ClipboardPen, FilePlus2, MailPlus,
+  Megaphone, Newspaper, TicketCheck, UserPlus, Users, type LucideIcon } from "lucide-react";
+import { IndustrialStripes } from "@/components/ui";
+import Link from "next/link";
+import { team } from "./navigation";
+import { categories } from "@/types/announcement";
+import { site } from "@/config/site";
+import type { dashboardOverview, Result } from "@/services/dashboard";
+import { PanelState } from "./States";
+
+const date = new Intl.DateTimeFormat("en-IN", { timeZone: site.timeZone, dateStyle: "full" });
+const timestamp = new Intl.DateTimeFormat("en-IN", { timeZone: site.timeZone, dateStyle: "medium", timeStyle: "short" });
+const categoryLabels = new Map<string, string>(Object.entries(categories));
+
+function Stamp({ value }: { value: string }) {
+  return <time className="technical" dateTime={value}>{timestamp.format(Date.parse(value))} IST</time>;
+}
+
+type Metric = [string, Result<number>, LucideIcon];
+function Metrics({ items }: { items: Metric[] }) {
+  return <dl className="desk-metrics">
+    {items.map(([label, result, Icon]) => <div key={label}>
+      <dt><Icon size={19} aria-hidden />{label}</dt>
+      <dd data-error={!!result.error}>{result.error ?? result.value}</dd>
+    </div>)}
+  </dl>;
+}
+
+const actions = new Map<string, string>([
+  ["admin_members.bootstrap", "Initial owner assigned"], ["admin_members.insert", "Administrator added"],
+  ["admin_members.role_change", "Organizer role changed"], ["admin_members.revoke", "Administrator access revoked"],
+  ["admin_members.restore", "Administrator access restored"], ["admin_invitations.invite", "Administrator invited"],
+  ["admin_invitations.accept", "Invitation accepted"], ["admin_invitations.revoke", "Invitation revoked"],
+  ["ownership_transfers.initiate", "Ownership transfer initiated"], ["ownership_transfers.cancel", "Ownership transfer cancelled"],
+  ["ownership_transfers.accept", "Ownership transferred"],
+]);
+for (const [table, label] of Object.entries({ events: "Event", announcements: "Announcement", site_settings: "Website setting" })) {
+  for (const [key, verb] of Object.entries({ insert: "created", update: "edited", delete: "deleted", publication_change: "publication changed" })) {
+    actions.set(table + "." + key, label + " " + verb);
+  }
+}
+
+function QuickActions({ owner }: { owner: boolean }) {
+  const items: [string, LucideIcon][] = [
+    ["Create Event", FilePlus2], ["Publish Update", Megaphone], ["Manage Schedule", CalendarClock],
+  ];
+  return <section className="desk-panel">
+    <h2>Quick actions</h2>
+    <div className="desk-quick">{items.map(([label, Icon]) => <button key={label} disabled>
+      <Icon aria-hidden size={18} />{label}<small className="technical">Soon</small>
+    </button>)}{owner && <Link href={team + "?invite=1"} prefetch={false}><UserPlus size={18} aria-hidden />Invite Admin</Link>}</div>
+  </section>;
+}
+
+export function Overview({ data, name }: { data: Awaited<ReturnType<typeof dashboardOverview>>; name: string }) {
+  const { total, live, drafts, open, upcoming, announcements, admin, events, updates } = data;
+  const metrics: Metric[] = [
+    ["Total events", total, CalendarDays], ["Published events", live, CheckCheck],
+    ["Draft events", drafts, ClipboardPen], ["Events accepting registrations", open, TicketCheck],
+    ["Published announcements", announcements, Newspaper], ["Upcoming events", upcoming, CalendarClock],
+  ];
+  if (admin) metrics.push(["Active admins", admin.admins, Users], ["Pending invitations", admin.invites, MailPlus]);
+  return <>
+    <div className="desk-heading">
+      <div><p className="technical">Welcome, {name}</p><h1>Overview <IndustrialStripes /></h1></div>
+      <time className="technical" dateTime={data.now}>{date.format(Date.parse(data.now))} · IST</time>
+    </div>
+    <Metrics items={metrics} />
+    <div className="desk-panels">
+      <section className="desk-panel">
+        <h2>Upcoming events</h2>
+        {events.value?.length ? <ul>{events.value.map((item, i) =>
+          <li key={i}><div><strong>{item.title}</strong><Stamp value={item.starts_at} />
+            {item.venue && <p>{item.venue}</p>}</div><span className="desk-tag technical">Published</span></li>
+        )}</ul> : <PanelState error={events.error}>{total.value === 0 ? "No events have been created yet." :
+          "No published events with confirmed upcoming times."}</PanelState>}
+      </section>
+      <section className="desk-panel">
+        <h2>Recent updates</h2>
+        {updates.value?.length ? <ul>{updates.value.map((item, i) =>
+          <li key={i}><div><strong>{item.title}</strong><Stamp value={item.updated_at} />
+            <p>{categoryLabels.get(item.category) ?? item.category}</p></div>
+            <span className="desk-tag technical">{item.publication_status}</span></li>
+        )}</ul> : <PanelState error={updates.error}>No announcements have been created yet.</PanelState>}
+      </section>
+      {admin && <section className="desk-panel">
+        <h2>Recent activity</h2>
+        {admin.activity?.length ? <ul>{admin.activity.map((item, i) =>
+          <li key={i}><div><strong>{actions.get(item.action) ?? "Organizer activity"}</strong>
+            <Stamp value={item.time} /></div><span className="technical">{item.actor}</span></li>
+        )}</ul> : <PanelState error={admin.error}>No activity recorded yet.</PanelState>}
+      </section>}
+      <QuickActions owner={!!admin} />
+    </div>
+  </>;
+}

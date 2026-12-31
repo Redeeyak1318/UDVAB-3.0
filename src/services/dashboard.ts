@@ -1,0 +1,126 @@
+import "server-only";
+import { createClient as publicClient } from "@supabase/supabase-js";
+import { requireOrganizer } from "@/lib/auth/authorization";
+import { canAdminister } from "@/lib/auth/organizer";
+import { createClient } from "@/lib/supabase/server";
+import { supabaseConfig } from "@/lib/supabase/config";
+
+type Failure = "Permission denied" | "Unavailable";
+export type Result<T> = { value: T; error: null } | { value: null; error: Failure };
+type ResponseInfo = { error: { code: string } | null; status: number };
+
+function failure(response?: ResponseInfo): Result<never> {
+  return { value: null, error: response?.error?.code === "42501" || response?.status === 403 ||
+    response?.status === 401 ? "Permission denied" : "Unavailable" };
+}
+
+async function count(query: PromiseLike<ResponseInfo & { count: number | null }>): Promise<Result<number>> {
+  try {
+    const result = await query;
+    if (result.error || result.count === null) return failure(result);
+    return { value: result.count, error: null };
+  } catch { return failure(); }
+}
+
+async function rows<T>(query: PromiseLike<ResponseInfo & { data: T[] | null }>): Promise<Result<T[]>> {
+  try {
+    const result = await query;
+    if (result.error || !result.data) return failure(result);
+    return { value: result.data, error: null };
+  } catch { return failure(); }
+}
+
+// Staff RLS deliberately includes hidden rows. Use anonymous RLS for public
+// totals so linked notices, scheduled releases and expirations follow migration 002.
+function publishedReader() {
+  const { url, key } = supabaseConfig();
+  return publicClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
+  });
+}
+
+async function accepting(db: ReturnType<typeof publishedReader>, now: string): Promise<Result<number>> {
+  // A timed window alone does not prove that a form exists. Limit parallel
+  // calls to the single-event RPC and never return form URLs to the client.
+  try {
+    let total = 0;
+    let offset = 0;
+    for (;;) {
+      const candidates = await db.from("events").select("id", { count: "exact" })
+        .or("registration_status_override.eq.open,and(registration_status_override.is.null,registration_opens_at.not.is.null,registration_deadline.not.is.null)")
+        .or("registration_required.is.null,registration_required.eq.true")
+        .or("schedule_override.is.null,schedule_override.eq.postponed")
+        .or("registration_opens_at.is.null,registration_opens_at.lte." + now)
+        .or("registration_deadline.is.null,registration_deadline.gt." + now)
+        .order("id").range(offset, offset + 99);
+      if (candidates.error || candidates.count === null || !candidates.data) return failure(candidates);
+      for (let i = 0; i < candidates.data.length; i += 6) {
+        const batch = await Promise.all(candidates.data.slice(i, i + 6).map(({ id }) =>
+          db.rpc("registration_form", { event_id: id })));
+        for (const check of batch) {
+          if (check.error) return failure(check);
+          if (typeof check.data === "string" && check.data) total++;
+        }
+      }
+      offset += candidates.data.length;
+      if (offset >= candidates.count) return { value: total, error: null };
+      if (!candidates.data.length) return failure();
+    }
+  } catch { return failure(); }
+}
+
+const exact = { count: "exact", head: true } as const;
+type Audit = { action: string; actor_id: string; created_at: string };
+
+async function administration(db: Awaited<ReturnType<typeof createClient>>, now: string) {
+  const { role, user } = await requireOrganizer();
+  if (!canAdminister(role)) return null;
+  const [admins, invites, log] = await Promise.all([
+    count(db.from("admin_members").select("user_id", exact).eq("active", true).eq("role", "admin")),
+    count(db.from("admin_invitations").select("id", exact).is("accepted_at", null)
+      .is("revoked_at", null).gt("expires_at", now)),
+    rows<Audit>(db.from("audit_logs").select("action,actor_id,created_at").order("created_at", { ascending: false }).limit(5)),
+  ]);
+  const activity = log.value?.map(row => ({
+    action: row.action, time: row.created_at, actor: row.actor_id === user.id ? "You" : "Organizer",
+  }));
+  return { admins, invites, activity, error: log.error };
+}
+
+type Upcoming = { title: string; starts_at: string; venue: string | null };
+type Update = { title: string; category: string; publication_status: string; updated_at: string };
+
+async function nextEvents(db: ReturnType<typeof publishedReader>, now: string): Promise<{
+  upcoming: Result<number>; events: Result<Upcoming[]>;
+}> {
+  try {
+    const result = await db.from("events").select("title,starts_at,venue", { count: "exact" })
+      .gt("starts_at", now).not("ends_at", "is", null).is("schedule_override", null)
+      .order("starts_at").order("id").limit(5);
+    if (result.error || !result.data) return { upcoming: failure(result), events: failure(result) };
+    return {
+      upcoming: result.count === null ? failure() : { value: result.count, error: null },
+      events: { value: result.data, error: null },
+    };
+  } catch { return { upcoming: failure(), events: failure() }; }
+}
+
+export async function dashboardOverview() {
+  await requireOrganizer();
+  const db = await createClient();
+  const published = publishedReader();
+  const now = new Date().toISOString();
+  const [total, live, drafts, open, announcements, schedule, updates, admin] = await Promise.all([
+    count(db.from("events").select("id", exact)),
+    count(published.from("events").select("id", exact)),
+    count(db.from("events").select("id", exact).eq("publication_status", "draft")),
+    accepting(published, now),
+    count(published.from("announcements").select("id", exact)),
+    nextEvents(published, now),
+    rows<Update>(db.from("announcements").select("title,category,publication_status,updated_at")
+      .order("updated_at", { ascending: false }).order("id").limit(5)),
+    administration(db, now),
+  ]);
+  return { now, total, live, drafts, open, announcements, ...schedule, updates, admin };
+}

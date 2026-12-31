@@ -1,0 +1,27 @@
+import {
+  LayoutDashboard, CalendarDays, Megaphone, Ticket, Images, Settings, Users,
+  ScrollText, ArrowRightLeft, UserRound, ExternalLink, CalendarClock, type LucideIcon,
+} from "lucide-react";
+
+export type Destination = { label: string; icon: LucideIcon; href?: string };
+type Group = { title: string; ownerOnly?: boolean; items: Destination[] };
+
+export const overview = "/manage/dashboard";
+export const profile = overview + "/profile";
+export const team = overview + "/team";
+export const navigation: Group[] = [
+  { title: "Main", items: [{ label: "Overview", icon: LayoutDashboard, href: overview }] },
+  { title: "Content", items: [
+    { label: "Events", icon: CalendarDays }, { label: "Schedule", icon: CalendarClock },
+    { label: "Updates", icon: Megaphone }, { label: "Registrations", icon: Ticket },
+    { label: "Media Library", icon: Images },
+  ] },
+  { title: "Administration", ownerOnly: true, items: [
+    { label: "Website Settings", icon: Settings }, { label: "Team Management", icon: Users, href: team },
+    { label: "Audit Logs", icon: ScrollText }, { label: "Ownership Transfer", icon: ArrowRightLeft },
+  ] },
+  { title: "Account", items: [
+    { label: "My Profile", icon: UserRound, href: profile },
+    { label: "View Website", icon: ExternalLink, href: "/" },
+  ] },
+];

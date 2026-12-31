@@ -2,7 +2,7 @@
 begin transaction read only;
 
 -- One row per expectation plus an overall structural result. A missing object
--- fails its check. Run after 001–005. No policies or RPCs are exercised here.
+-- fails its check. Run after 001–007. No policies or RPCs are exercised here.
 with
 app(name) as (values ('events'),('announcements'),('admin_members'),
   ('admin_invitations'),('site_settings'),('audit_logs'),('ownership_transfers')),
@@ -21,6 +21,7 @@ required_triggers(tbl,trig,fn,mask) as (
   select name,'stamp','stamp',23 from app where name <> 'audit_logs'
   union all select name,'audit_change','record_change',29 from app where name <> 'audit_logs'
   union all select 'admin_members','preserve_owner','require_owner',29
+  union all select 'admin_members','revoke_pending_offers','cancel_stale_offers',17
 ),
 management(sig) as (values ('invite_admin(text)'),('accept_invitation(uuid)'),
   ('revoke_invitation(uuid)'),('set_admin_active(uuid,boolean)'),('initiate_transfer(uuid)'),
@@ -29,6 +30,11 @@ management(sig) as (values ('invite_admin(text)'),('accept_invitation(uuid)'),
 routines(sig,visitor,signed_in,definer) as (
   values ('public.registration_form(uuid)',true,true,true),
     ('public.editor_form(uuid)',false,true,true),
+    ('public.team_directory()',false,true,true),
+    ('public.my_admin_invitation()',false,true,true),
+    ('public.reinvite_admin(uuid)',false,true,true),
+    ('public.claim_invitation_email(uuid)',false,true,true),
+    ('udvab_private.cancel_stale_offers()',false,false,true),
     ('udvab_private.is_publication_visible(text,timestamptz,timestamptz)',true,true,false),
     ('udvab_private.form_url(text)',false,true,false),
     ('udvab_private.stamp()',false,false,false),
@@ -221,7 +227,8 @@ select p.oid::regprocedure as routine, pg_get_userbyid(p.proowner) as owner_role
 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
 where n.nspname='udvab_private' or (n.nspname='public' and p.proname in
  ('registration_form','editor_form','invite_admin','accept_invitation','revoke_invitation',
-  'set_admin_active','initiate_transfer','accept_transfer','cancel_transfer'))
+  'set_admin_active','initiate_transfer','accept_transfer','cancel_transfer',
+  'team_directory','my_admin_invitation','reinvite_admin','claim_invitation_email'))
 order by 1;
 
 -- Zero before setup, exactly one after setup. All three checks must agree.

@@ -9,10 +9,13 @@ export async function GET(request: NextRequest) {
     status: 503, headers: privateHeaders,
   });
   const params = request.nextUrl.searchParams;
-  const destination = new URL("/manage", origin);
+  const invitation = request.cookies.get("udvab-invite-return")?.value === "1";
+  const destination = new URL(invitation ? "/manage/invitation" : "/manage", origin);
   function finish(reason?: "cancelled" | "failed") {
     if (reason) destination.searchParams.set("signin", reason);
-    return NextResponse.redirect(destination, { status: 303, headers: privateHeaders });
+    const response = NextResponse.redirect(destination, { status: 303, headers: privateHeaders });
+    response.cookies.delete("udvab-invite-return");
+    return response;
   }
   if (params.get("error") === "access_denied" || params.get("error_code") === "access_denied") {
     return finish("cancelled");

@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect, RedirectType } from "next/navigation";
+import { cookies } from "next/headers";
 import { applicationOrigin } from "@/lib/auth/origin";
 import { createClient, clearSessionCookies } from "@/lib/supabase/server";
 import { supabaseConfig } from "@/lib/supabase/config";
@@ -15,8 +16,11 @@ async function endSession() {
   await clearSessionCookies();
 }
 
-async function startGoogle() {
-  let destination = "/manage?signin=failed";
+async function startGoogle(invitation = false) {
+  const store = await cookies();
+  const path = invitation ? "/manage/invitation" : "/manage";
+  let destination = path + "?signin=failed";
+  store.delete("udvab-invite-return");
   try {
     const origin = applicationOrigin();
     if (origin) {
@@ -30,6 +34,9 @@ async function startGoogle() {
         },
       });
       if (!error && data.url && new URL(data.url).origin === new URL(supabaseConfig().url).origin) {
+        if (invitation) store.set("udvab-invite-return", "1", {
+          path: "/", maxAge: 600, httpOnly: true, sameSite: "lax", secure: origin.startsWith("https:"),
+        });
         destination = data.url;
       }
     }
@@ -41,6 +48,15 @@ async function startGoogle() {
 
 export async function signIn() {
   await startGoogle();
+}
+
+export async function invitationSignIn() {
+  await startGoogle(true);
+}
+
+export async function invitationSwitch() {
+  await endSession();
+  await startGoogle(true);
 }
 
 export async function switchAccount() {

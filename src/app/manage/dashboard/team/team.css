@@ -1,0 +1,73 @@
+@layer components {
+  .team .desk-heading { margin-bottom: .65rem; }
+  .team .desk-metrics { margin-top: 1.4rem; }
+  .team .team-primary {
+    background: var(--color-accent);
+    color: var(--color-ink);
+    justify-content: center;
+    padding: .7rem 1.1rem;
+    border: 1px solid transparent;
+  }
+  .team button:disabled { opacity: .65; cursor: not-allowed; }
+  .team .team-primary:enabled:hover { background: var(--color-ink); color: var(--color-paper); }
+  .team-tools, .team-tabs, .team article, .team-buttons, .team-person, .team-role,
+  .team-dialog header, .team-dialog footer { display: flex; align-items: center; gap: .75rem; }
+  .team-tools, .team article, .team-dialog header { justify-content: space-between; }
+  .team-tools { align-items: flex-end; }
+  .team-tools .field { flex: 1; max-width: 32rem; min-width: 0; }
+  .team-tools button, .team article button, .team-note button, .team-dialog footer button {
+    padding: .5rem .8rem;
+    border: 1px solid var(--color-line);
+  }
+  .team-tools button:enabled:hover, .team article button:enabled:hover, .team-note button:enabled:hover,
+  .team-dialog footer button:not(.team-primary):enabled:hover { border-color: var(--color-ink); background: var(--color-canvas); }
+  .team-tabs { flex-wrap: wrap; gap: 0; margin-top: 1.25rem; border-bottom: 2px solid var(--color-ink); }
+  .team-tabs button { padding: .6rem .9rem; }
+  .team-tabs [aria-pressed=true] { color: var(--color-paper); background: var(--color-ink); box-shadow: inset 0 -4px var(--color-accent); }
+  .team-tabs [aria-pressed=false]:hover { background: var(--color-canvas); }
+  .team article { padding-block: 1.1rem; flex-wrap: wrap; }
+  .team article + article { border-top: 1px solid var(--color-line); }
+  .team-person { flex: 1 1 16rem; min-width: 0; }
+  .team-person div { min-width: 0; }
+  .team-person small { display: block; color: var(--color-secondary); font-size: .9rem; }
+  .team-buttons { flex-wrap: wrap; gap: .4rem; }
+  .team-role { padding: .45rem .65rem; background: var(--color-canvas); gap: .45rem; }
+  .team-role[data-owner=true] { color: var(--color-paper); background: var(--color-ink); }
+  .team-role svg { color: var(--color-accent); }
+  .team-note { border-left: 4px solid var(--color-accent); background: var(--color-paper); padding: .9rem 1rem; margin-bottom: 1rem; }
+  .team-note[data-kind=success] { border-color: #296746; }
+  .team-note .team-buttons { margin-top: .65rem; }
+  .team-dialog {
+    margin: auto; width: min(30rem,100% - 2rem); max-height: 90dvh; padding: clamp(1rem,3vw,2rem);
+    background: var(--color-paper); color: var(--color-ink); border-top: 5px solid var(--color-accent);
+    overflow-wrap: anywhere;
+  }
+  .team-dialog::backdrop { background: rgb(0 0 0 / 66%); }
+  body:has(.team-dialog[open]) { overflow: hidden; }
+  .team-dialog form { display: grid; grid-template-columns: minmax(0,1fr); gap: 1rem; }
+  .team-dialog h2 { font-size: clamp(1.6rem,4vw,2rem); }
+  .team-dialog header button { justify-content: center; width: 44px; }
+  .team-dialog footer { flex-wrap: wrap; justify-content: flex-end; padding-top: 1rem; border-top: 1px solid var(--color-line); }
+  .team-dialog [role=alert] { color: var(--rust); font-weight: 600; }
+  .team-dialog .field input:focus-visible, .team .field input:focus-visible { outline-offset: 2px; }
+  @media (max-width: 45rem) {
+    .team .desk-metrics { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .team .desk-metrics dt { font-size: .82rem; }
+    .team .desk-metrics > div { padding: .6rem; }
+    .team .desk-panel { padding: .85rem; }
+    .team-tools, .team article { align-items: stretch; flex-direction: column; }
+    .team-person, .team-tools .field { flex: auto; }
+    .team article button, .team-tools button, .team-note button { flex: 1 1 auto; justify-content: center; }
+    .team-tabs button { flex: 1 1 50%; justify-content: center; gap: .3rem; padding: .5rem .25rem; font-size: .86rem; }
+    .team-dialog footer button { flex: 1 1 auto; justify-content: center; }
+  }
+  @media (max-width: 32rem) {
+    .team .desk-metrics { grid-template-columns: minmax(0,1fr); }
+    .team .desk-metrics > div { display: flex; justify-content: space-between; align-items: center; }
+    .team .desk-metrics dt { flex-direction: row; align-items: center; font-size: .92rem; }
+    .team .desk-metrics dd { font-size: 1.45rem; margin: 0; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .team-dialog[open], .team-note { animation: desk-enter .18s ease-out; }
+  }
+}
