@@ -2,7 +2,7 @@ import { CalendarClock, CalendarDays, CheckCheck, ClipboardPen, FilePlus2, MailP
   Megaphone, Newspaper, TicketCheck, UserPlus, Users, type LucideIcon } from "lucide-react";
 import { IndustrialStripes } from "@/components/ui";
 import Link from "next/link";
-import { team } from "./navigation";
+import { team, events as eventPath } from "./navigation";
 import { categories } from "@/types/announcement";
 import { site } from "@/config/site";
 import type { dashboardOverview, Result } from "@/services/dashboard";
@@ -42,11 +42,12 @@ for (const [table, label] of Object.entries({ events: "Event", announcements: "A
 
 function QuickActions({ owner }: { owner: boolean }) {
   const items: [string, LucideIcon][] = [
-    ["Create Event", FilePlus2], ["Publish Update", Megaphone], ["Manage Schedule", CalendarClock],
+    ["Publish Update", Megaphone], ["Manage Schedule", CalendarClock],
   ];
   return <section className="desk-panel">
     <h2>Quick actions</h2>
-    <div className="desk-quick">{items.map(([label, Icon]) => <button key={label} disabled>
+    <div className="desk-quick"><Link href={eventPath + "/new"} prefetch={false}><FilePlus2 size={18} aria-hidden />Create Event</Link>
+      {items.map(([label, Icon]) => <button key={label} disabled>
       <Icon aria-hidden size={18} />{label}<small className="technical">Soon</small>
     </button>)}{owner && <Link href={team + "?invite=1"} prefetch={false}><UserPlus size={18} aria-hidden />Invite Admin</Link>}</div>
   </section>;

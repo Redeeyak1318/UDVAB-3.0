@@ -7,7 +7,7 @@ import { ChevronDown, ExternalLink, Menu, PanelLeftClose, PanelLeftOpen, X } fro
 import { AccountAction } from "@/app/manage/Controls";
 import { IndustrialStripes } from "@/components/ui";
 import { Avatar } from "./Avatar";
-import { navigation, overview, profile, team } from "./navigation";
+import { navigation, overview, profile, team, events } from "./navigation";
 
 type Identity = { name: string; picture: string | null; role: string; owner: boolean };
 
@@ -31,7 +31,7 @@ function Sidebar({ person, close }: { person: Identity; close?: () => void }) {
           {group.items.map(({ label, icon: Icon, href }) => {
             const body = <><Icon size={18} aria-hidden /><span>{label}</span></>;
             return href ? <Link key={label} href={href} title={label} aria-label={label} prefetch={false}
-              aria-current={path === href ? "page" : undefined} onClick={close}>{body}</Link>
+              aria-current={path === href || (href === events && path.startsWith(events + "/")) ? "page" : undefined} onClick={close}>{body}</Link>
               : <button key={label} type="button" aria-disabled="true" aria-label={label + ", coming soon"}
                 title={label + " · Coming soon"}>{body}<small>Soon</small></button>;
           })}
@@ -107,7 +107,7 @@ export function Workspace({ person, compact, children }: {
         <button className="desk-open" aria-label="Open navigation" aria-haspopup="dialog"
           onClick={() => drawer.current?.showModal()}><Menu aria-hidden /></button>
         <nav aria-label="Breadcrumb"><Link href={overview}>Management</Link>
-          <span aria-current="page">{path === profile ? "My Profile" : path === team ? "Team Management" : "Overview"}</span>
+          <span aria-current="page">{path === profile ? "My Profile" : path === team ? "Team Management" : path.startsWith(events) ? "Events" : "Overview"}</span>
         </nav>
         <Link className="desk-visit" href="/" aria-label="View Website"><span>View Website</span><ExternalLink size={16} aria-hidden /></Link>
         <ProfileMenu person={person} />

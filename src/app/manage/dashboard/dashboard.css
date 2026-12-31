@@ -20,7 +20,7 @@
   .desk .desk-skip { position: fixed; top: -8rem; z-index: 9; background: var(--color-paper); padding: 1rem; }
   .desk .desk-skip:focus { top: 0; }
   .desk-rail {
-    position: sticky; top: 0; z-index: 4; height: 100dvh; min-width: 0;
+    position: sticky; top: 0; z-index: 4; height: 100vh; height: 100dvh; min-width: 0;
     display: flex; flex-direction: column; background: var(--color-ink); color: var(--color-paper);
   }
   .desk-brand, .desk-top { display: flex; min-height: 4.75rem; align-items: center; }
@@ -29,6 +29,7 @@
   .desk-brand b { font-weight: 400; color: var(--color-accent); }
   .desk-brand .stripes { font-size: 1.2rem; }
   .desk-rail nav { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: .15rem .75rem .6rem; scrollbar-width: thin; scrollbar-color: #747474 #191919; }
+  .desk-rail nav { overscroll-behavior-y: contain; }
   .desk-rail nav::-webkit-scrollbar { width: 7px; }
   .desk-rail nav::-webkit-scrollbar-track { background: #191919; }
   .desk-rail nav::-webkit-scrollbar-thumb { background: #747474; }
@@ -72,6 +73,8 @@
   .desk-menu summary::-webkit-details-marker { display: none; }
   .desk-menu[open] summary svg { transform: rotate(180deg); }
   .desk-menu > div {
+    max-height: calc(100vh - 6rem); max-height: calc(100dvh - 6rem);
+    overflow-y: auto; overscroll-behavior: contain;
     position: absolute; top: calc(100% + .55rem); right: 0; width: min(15rem,85vw);
     border: 1px solid; background: var(--color-paper); padding: .35rem;
   }
@@ -129,6 +132,8 @@
   .desk-drawer::backdrop { background: rgb(0 0 0 / 52%); }
   body:has(.desk-drawer[open]) { overflow: hidden; }
   @media (min-width:60rem) {
+    .desk > .desk-rail { position: fixed; left: 0; width: var(--rail); }
+    .desk > .desk-body { grid-column: 2; }
     .desk[data-compact=true] > .desk-rail :is(.desk-brand a span:last-child,.desk-group > p,.desk-group small,.desk-identity) { display: none; }
     .desk[data-compact=true] > .desk-rail .desk-group { border-bottom: 1px solid #393939; padding-block: .45rem; }
     .desk[data-compact=true] > .desk-rail :is(.desk-brand,.desk-user,.desk-group a,.desk-group button) { justify-content: center; }
@@ -162,6 +167,7 @@
   }
   @media (prefers-reduced-motion:no-preference) {
     .desk { transition: grid-template-columns .22s ease; }
+    .desk > .desk-rail { transition: width .22s ease; }
     .desk :is(a,button,summary svg) { transition: color .16s, background-color .16s, transform .16s; }
     .desk-menu[open] > div, .desk-metrics > div { animation: desk-enter .22s ease-out; }
     .desk-drawer[open] { animation: desk-slide .2s ease-out; }

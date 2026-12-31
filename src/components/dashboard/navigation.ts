@@ -9,10 +9,11 @@ type Group = { title: string; ownerOnly?: boolean; items: Destination[] };
 export const overview = "/manage/dashboard";
 export const profile = overview + "/profile";
 export const team = overview + "/team";
+export const events = overview + "/events";
 export const navigation: Group[] = [
   { title: "Main", items: [{ label: "Overview", icon: LayoutDashboard, href: overview }] },
   { title: "Content", items: [
-    { label: "Events", icon: CalendarDays }, { label: "Schedule", icon: CalendarClock },
+    { label: "Events", icon: CalendarDays, href: events }, { label: "Schedule", icon: CalendarClock },
     { label: "Updates", icon: Megaphone }, { label: "Registrations", icon: Ticket },
     { label: "Media Library", icon: Images },
   ] },

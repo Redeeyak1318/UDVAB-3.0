@@ -4,6 +4,7 @@ import { requireOrganizer } from "@/lib/auth/authorization";
 import { canAdminister } from "@/lib/auth/organizer";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseConfig } from "@/lib/supabase/config";
+import { effectivePublication, nextRegistrationChange, type EventSummary } from "@/lib/events/management";
 
 type Failure = "Permission denied" | "Unavailable";
 export type Result<T> = { value: T; error: null } | { value: null; error: Failure };
@@ -40,23 +41,29 @@ function publishedReader() {
   });
 }
 
-async function accepting(db: ReturnType<typeof publishedReader>, now: string): Promise<Result<number>> {
+async function accepting(db: ReturnType<typeof publishedReader>, now: string): Promise<Result<number> & { nextChange?: number | null }> {
   // A timed window alone does not prove that a form exists. Limit parallel
   // calls to the single-event RPC and never return form URLs to the client.
   try {
     let total = 0;
     let offset = 0;
+    const snapshot = Date.parse(now);
+    let nextChange: number | null = null;
     for (;;) {
-      const candidates = await db.from("events").select("id", { count: "exact" })
+      const candidates = await db.from("events").select("id,registration_opens_at,registration_deadline,ends_at", { count: "exact" })
         .or("registration_status_override.eq.open,and(registration_status_override.is.null,registration_opens_at.not.is.null,registration_deadline.not.is.null)")
         .or("registration_required.is.null,registration_required.eq.true")
         .or("schedule_override.is.null,schedule_override.eq.postponed")
-        .or("registration_opens_at.is.null,registration_opens_at.lte." + now)
         .or("registration_deadline.is.null,registration_deadline.gt." + now)
         .order("id").range(offset, offset + 99);
       if (candidates.error || candidates.count === null || !candidates.data) return failure(candidates);
-      for (let i = 0; i < candidates.data.length; i += 6) {
-        const batch = await Promise.all(candidates.data.slice(i, i + 6).map(({ id }) =>
+      // Include future openings for the timer, but only check eligible forms.
+      const eligible = candidates.data.filter(event => {
+        nextChange = nextRegistrationChange(event, snapshot, nextChange);
+        return !event.registration_opens_at || Date.parse(event.registration_opens_at) <= snapshot;
+      });
+      for (let i = 0; i < eligible.length; i += 6) {
+        const batch = await Promise.all(eligible.slice(i, i + 6).map(({ id }) =>
           db.rpc("registration_form", { event_id: id })));
         for (const check of batch) {
           if (check.error) return failure(check);
@@ -64,7 +71,7 @@ async function accepting(db: ReturnType<typeof publishedReader>, now: string): P
         }
       }
       offset += candidates.data.length;
-      if (offset >= candidates.count) return { value: total, error: null };
+      if (offset >= candidates.count) return { value: total, error: null, nextChange };
       if (!candidates.data.length) return failure();
     }
   } catch { return failure(); }
@@ -106,12 +113,32 @@ async function nextEvents(db: ReturnType<typeof publishedReader>, now: string): 
   } catch { return { upcoming: failure(), events: failure() }; }
 }
 
+// Anonymous RLS supplies the live count but cannot see pending releases.
+async function nextPublicationChange(db: Awaited<ReturnType<typeof createClient>>, now: string) {
+  type Window = Pick<EventSummary, "publication_status" | "published_at" | "expires_at">;
+  const candidates = db.from("events").select("publication_status,published_at,expires_at")
+    .in("publication_status", ["scheduled", "published"]);
+  const [release, expiry] = await Promise.all([
+    rows<Window>(candidates.gt("published_at", now).or("expires_at.is.null,expires_at.gt." + now)
+      .order("published_at").limit(1)),
+    rows<Window>(db.from("events").select("publication_status,published_at,expires_at")
+      .in("publication_status", ["scheduled", "published"]).lte("published_at", now)
+      .gt("expires_at", now).order("expires_at").limit(1)),
+  ]);
+  let next: number | null = null;
+  for (const row of [...(release.value ?? []), ...(expiry.value ?? [])]) {
+    const { nextChange } = effectivePublication(row, Date.parse(now));
+    if (nextChange !== null && (next === null || nextChange < next)) next = nextChange;
+  }
+  return next;
+}
+
 export async function dashboardOverview() {
   await requireOrganizer();
   const db = await createClient();
   const published = publishedReader();
   const now = new Date().toISOString();
-  const [total, live, drafts, open, announcements, schedule, updates, admin] = await Promise.all([
+  const [total, live, drafts, open, announcements, schedule, updates, admin, publicationChange] = await Promise.all([
     count(db.from("events").select("id", exact)),
     count(published.from("events").select("id", exact)),
     count(db.from("events").select("id", exact).eq("publication_status", "draft")),
@@ -121,6 +148,9 @@ export async function dashboardOverview() {
     rows<Update>(db.from("announcements").select("title,category,publication_status,updated_at")
       .order("updated_at", { ascending: false }).order("id").limit(5)),
     administration(db, now),
+    nextPublicationChange(db, now),
   ]);
-  return { now, total, live, drafts, open, announcements, ...schedule, updates, admin };
+  const nextChange = Math.min(publicationChange ?? Infinity, open.nextChange ?? Infinity);
+  return { now, total, live, drafts, open, announcements, ...schedule, updates, admin,
+    nextChange: Number.isFinite(nextChange) ? nextChange : null };
 }
