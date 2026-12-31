@@ -16,3 +16,10 @@ next-env.d.ts
 .DS_Store
 Thumbs.db
 tmp/
+
+# Local review archives
+supabase-review*.zip
+
+# Supabase local files
+supabase/.temp/
+supabase/.branches/

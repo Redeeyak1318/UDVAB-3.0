@@ -1,0 +1,58 @@
+@layer components {
+  .organizer {
+    position: relative;
+    isolation: isolate;
+    min-height: 100svh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: clamp(1rem, 3vw, 3rem) clamp(1rem, 6vw, 7rem);
+    color: var(--color-paper);
+    background: var(--color-ink) url("/images/Still.webp") center / cover no-repeat;
+    overflow-wrap: anywhere;
+  }
+  .organizer::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    content: "";
+    background: rgb(8 9 10 / 78%);
+  }
+  .organizer header, .organizer header span.technical, .organizer a, .organizer button,
+  .access-tools, .access-profile { display: flex; align-items: center; gap: .75rem; }
+  .organizer header, .access-action, .access-tools { justify-content: space-between; }
+  .organizer header { border-bottom: 1px solid #ffffff55; padding-bottom: 1rem; flex-wrap: wrap; }
+  .access-brand, .organizer h1 { font-family: var(--anton), Impact, sans-serif; }
+  .access-brand { font-size: clamp(1.55rem,3vw,2.65rem); }
+  .access-brand span, .organizer header svg, .access-profile span, .access-back svg { color: var(--color-accent); }
+  .access-panel { align-self: center; width: min(100%,31rem); min-width: 0; padding-block: clamp(2rem,6vh,5rem); }
+  .access-panel .stripes { font-size: 2.3rem; }
+  .organizer h1 { font-size: clamp(2.2rem, 11vw, 6rem); margin-block: 1rem 1.25rem; line-height: 1.05; }
+  .access-panel p { font-size: clamp(1rem,1.4vw,1.17rem); line-height: 1.55; max-width: 42ch; }
+  .access-panel p + p { margin-top: .85rem; }
+  .access-panel :is([role=alert],[role=status],.access-email) { padding-left: .85rem; border-left: 3px solid var(--color-accent); }
+  .organizer :is(button,a) { min-height: 44px; font-weight: 700; cursor: pointer; }
+  .access-action {
+    background: var(--color-accent); color: var(--color-ink); padding: 1rem 1.25rem;
+    margin-top: 1.4rem; width: 100%; font-size: 1.1rem; text-align: left;
+  }
+  .access-action:hover { background: var(--color-paper); }
+  .access-action:disabled { cursor: wait; }
+  .access-tools { flex-wrap: wrap; margin-top: .75rem; }
+  .access-tools button { margin: 0; padding: 0; background: none; color: inherit; font-size: 1rem; }
+  .access-back { margin-top: .75rem; width: fit-content; }
+  .organizer :is(a,button):focus-visible { outline-color: var(--color-paper); box-shadow: none; }
+  .access-tools :is(button,a):hover, .access-back:hover { text-decoration: underline; text-underline-offset: .3em; }
+  .access-profile { padding-block: 1rem; margin-bottom: 1rem; border-block: 1px solid #ffffff55; }
+  .access-profile > div { min-width: 0; }
+  .access-profile img { flex: none; }
+  .organizer footer { border-top: 1px solid #ffffff55; padding-top: 1rem; }
+  @media (max-width: 42rem) {
+    .organizer { background-image: url("/images/Mobile.webp"); }
+    .organizer header span.technical { font-size: .65rem; gap: .35rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .access-panel { animation: access-in .35s ease-out; }
+    .access-action { transition: background-color .18s; }
+  }
+  @keyframes access-in { from { opacity: .65; transform: translateY(6px); } }
+}
