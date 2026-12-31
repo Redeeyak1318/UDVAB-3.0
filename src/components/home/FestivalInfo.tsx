@@ -3,11 +3,15 @@ import Image from "next/image";
 import { Container } from "@/components/layout/Container";
 import { SectionHeading } from "@/components/ui";
 import { site } from "@/config/site";
-import { featuredEvents, registrationNotice, updates } from "@/mocks/home";
+import { registrationNotice } from "@/mocks/home";
+import type { PublicNotice } from "@/types/announcement";
+import { listPublicEvents } from "@/services/events";
 import { Timeline } from "./Timeline";
+import Link from "next/link";
 
-export function FestivalInfo() {
-  const [featured, ...more] = updates;
+export async function FestivalInfo({ notices }: { notices: PublicNotice[] }) {
+  const featuredEvents = await listPublicEvents({ featuredOnly: true });
+  const [featured, ...more] = notices;
   return (
     <>
       <section id="schedule" className="band schedule">
@@ -15,6 +19,7 @@ export function FestivalInfo() {
           <div className="schedule-header">
             <SectionHeading>Schedule</SectionHeading>
             <p className="technical">Sample lineup / All times in IST</p>
+            <Link href="/schedule" className="inline-flex min-h-11 items-center gap-2 font-bold hover:underline">Full schedule <ArrowUpRight size={18} aria-hidden /></Link>
           </div>
           <Timeline events={featuredEvents} />
         </Container>
@@ -22,18 +27,21 @@ export function FestivalInfo() {
 
       <section id="updates" className="band notices">
         <Container>
-          <SectionHeading>Updates</SectionHeading>
+          <div className="event-heading">
+            <SectionHeading>Updates</SectionHeading>
+            <Link href="/updates">All Updates <ArrowUpRight size={18} aria-hidden /></Link>
+          </div>
           <div className="notice-list">
             <article>
-              <p className="technical"><Pin aria-hidden size={17} /> Featured announcement</p>
-              <h3>{featured.title}</h3>
-              <p>{featured.text}</p>
+              <p className="technical"><Pin aria-hidden size={17} /> {featured?.sample && "Sample / "}{featured?.isUrgent ? "Urgent" : "Festival announcements"}</p>
+              <h3>{featured ? <Link href={"/updates/" + featured.slug}>{featured.title}</Link> : "No updates yet"}</h3>
+              <p>{featured?.excerpt ?? "Check back here for announcements from the organizers."}</p>
               <Megaphone className="notice-icon" aria-hidden strokeWidth={1.2} />
             </article>
             {more.map(update => (
-              <article key={update.title}>
+              <article key={update.id}>
                 <Bell aria-hidden size={22} />
-                <div><h3>{update.title}</h3><p>{update.text}</p></div>
+                <div><h3><Link href={"/updates/" + update.slug}>{update.sample && "Sample · "}{update.title}</Link></h3><p>{update.excerpt}</p></div>
               </article>
             ))}
           </div>
@@ -56,7 +64,7 @@ export function FestivalInfo() {
             <h2>Registration</h2>
             <p>{registrationNotice}</p>
           </div>
-          <a href="#events">Explore Events <ArrowUpRight aria-hidden /></a>
+          <Link href="/register">View Registrations <ArrowUpRight aria-hidden /></Link>
         </Container>
       </section>
     </>

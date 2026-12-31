@@ -2,16 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { navigation } from "@/config/navigation";
+import { navigation, publicHref, type PublicPage } from "@/config/navigation";
 import { site } from "@/config/site";
 import { Container } from "./Container";
 
-export function Navigation() {
+export function Navigation({ page = "home" }: { page?: PublicPage }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>("home");
   const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    if (page !== "home") return;
     const sections = navigation.map(({ id }) => document.getElementById(id));
     const track = () => {
       const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
@@ -37,7 +38,7 @@ export function Navigation() {
       window.removeEventListener("resize", track);
       window.removeEventListener("hashchange", track);
     };
-  }, []);
+  }, [page]);
 
   return (
     <header
@@ -53,7 +54,7 @@ export function Navigation() {
       }}
     >
       <Container className="mast">
-        <a href="#home" aria-label={site.organizer + " — Home"} className="branch" onClick={() => setOpen(false)}>
+        <a href={publicHref("home", page)} aria-label={site.organizer + " — Home"} className="branch" onClick={() => setOpen(false)}>
           <strong>IEEE</strong>
           <span>Dibrugarh University Student Branch</span>
           <b>UDVAB <em>3.0</em></b>
@@ -68,10 +69,10 @@ export function Navigation() {
         </button>
         <nav id="main-navigation" aria-label="Main" data-open={open}>
           {navigation.map(({ id, label }) => (
-            <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined}
+            <a key={id} href={publicHref(id, page)} aria-current={page === "home" ? (active === id ? "location" : undefined) : (page === id ? "page" : undefined)}
               onClick={() => setOpen(false)}>{label}</a>
           ))}
-          <a className="register" href="#register" onClick={() => setOpen(false)}>
+          <a className="register" href={publicHref("register", page)} aria-current={page === "register" ? "page" : undefined} onClick={() => setOpen(false)}>
             Register <ArrowUpRight size={21} aria-hidden />
           </a>
         </nav>

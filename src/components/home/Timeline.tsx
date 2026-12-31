@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Select } from "@/components/ui";
-import type { FestivalEvent } from "@/mocks/home";
+import type { PublicEvent } from "@/types/event";
 
-export function Timeline({ events }: { events: readonly FestivalEvent[] }) {
+export function Timeline({ events }: { events: readonly PublicEvent[] }) {
   const [day, setDay] = useState("");
   const days = [...new Set(events.flatMap(event => event.date ? [event.date] : []))];
   const visible = day ? events.filter(event => event.date === day) : events;

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   Component, lazy, Suspense, useCallback, useLayoutEffect, useState, useSyncExternalStore,
   type ReactNode,
@@ -63,6 +64,10 @@ export function HeroEnvironment() {
   const enabled = useSyncExternalStore(subscribe, eligible, () => false);
   return (
     <div className="environment" aria-hidden="true">
+      <picture className="lab-fallback">
+        <source media="(max-width: 54rem)" srcSet="/images/Mobile.webp" />
+        <Image src="/images/Still.webp" fill alt="" unoptimized loading="eager" fetchPriority="high" />
+      </picture>
       {enabled && <SceneBoundary><Composition /></SceneBoundary>}
     </div>
   );

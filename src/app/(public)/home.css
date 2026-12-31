@@ -23,7 +23,7 @@
     border-bottom: 1px solid var(--color-line);
   }
   .mast, .branch, .mast nav, .mast nav a, .explore, .bulletin a,
-  .event-heading, .event-heading a, .event li, .event summary, .foot {
+  .event-heading, .event-heading a, .event li, .foot {
     display: flex;
     align-items: center;
   }
@@ -66,6 +66,15 @@
     color: var(--color-ink);
   }
   .mast nav .register:hover { background: var(--color-dark); color: var(--color-paper); }
+  .mast nav .register[aria-current=page] { box-shadow: inset 0 -4px 0 var(--color-ink); }
+  .festival .form-action, .details-panel .form-action {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 44px; padding: .65rem .85rem; font-weight: 700; cursor: pointer;
+    background: var(--color-accent); color: var(--color-ink);
+  }
+  .festival .form-action:hover, .details-panel .form-action:is(:hover,:focus-visible) {
+    background: var(--color-paper); color: var(--color-ink); box-shadow: inset 0 0 0 1px;
+  }
   .hero { position: relative; text-align: center; }
   .stage {
     position: relative;
@@ -80,8 +89,9 @@
     inset: 0;
     overflow: hidden;
     pointer-events: none;
-    background: url("/images/Still.webp") center 19% / cover no-repeat;
   }
+  .lab-fallback { position: absolute; inset: 0; }
+  .lab-fallback img { object-fit: cover; object-position: center 19%; }
   /* Match the static cover crop. All perspective changes happen in WebGL. */
   .lab-frame {
     position: absolute;
@@ -91,8 +101,13 @@
     transform: translateY(-19%);
     visibility: hidden;
   }
-  .lab-frame[data-ready="true"] { visibility: visible; }
-  .environment:has(.lab-frame[data-ready="true"]) { background: transparent; }
+  .lab-frame[data-ready="true"] { visibility: visible; animation: lab-in .32s ease-out; }
+  .lab-fallback:has(+ .lab-frame[data-ready="true"]) {
+    visibility: hidden;
+    transition: visibility 0s .32s;
+  }
+  @keyframes lab-in { from { opacity: 0; } to { opacity: 1; } }
+  .hero-track[data-exit] .lab-fallback { transition: none; }
   .hero-track[data-walk] {
     height: var(--walk-distance);
     position: relative;
@@ -177,6 +192,7 @@
   .bulletin a, .event-heading a { gap: .35em; min-height: 44px; font-size: .86em; }
   .bulletin a span { text-decoration: underline; text-underline-offset: .25em; }
   .bulletin a:hover, .foot a:hover { color: var(--color-accent); }
+  .bulletin p a.bulletin-title { display: inline; font-size: inherit; width: auto; overflow-wrap: anywhere; }
   .event-heading { gap: 1.6vw; padding-block: clamp(1.4rem, 2vw, 3rem); }
   .event-heading hr { flex: 1; border-color: var(--color-secondary); }
   .event-heading a { font-size: clamp(1rem, 1.6vw, 1.75rem); }
@@ -187,10 +203,13 @@
     background: var(--color-paper);
     transition: border-color .24s, translate .24s ease-out;
   }
-  .event:hover, .event:focus-within { border-color: var(--color-accent); }
+  .event:focus-within { border-color: var(--color-accent); }
+  @media (hover: hover) and (pointer: fine) {
+    .event:hover { border-color: var(--color-accent); }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .event:focus-within { translate: 0 -4px; }
-    @media (hover: hover) {
+    @media (hover: hover) and (pointer: fine) {
       .event:hover { translate: 0 -4px; }
     }
     .festival :is(a, summary, button) { transition: color .23s, background-color .23s; }
@@ -203,15 +222,19 @@
     }
     .festival .explore:is(:hover,:focus-visible) svg { transform: translateY(2px); }
   }
-  .mast nav a:not(.register):is(:hover,:focus-visible),
-  .event summary:focus-visible { color: var(--rust); }
+  .mast nav a:not(.register):is(:hover,:focus-visible) { color: var(--rust); }
   .mast nav .register:focus-visible { background: var(--color-dark); color: var(--color-paper); }
   .explore:focus-visible { background: var(--color-accent); color: var(--color-ink); }
   .signup a:focus-visible { background: var(--color-paper); color: var(--color-ink); }
   .foot a:focus-visible, .bulletin a:focus-visible { color: var(--color-accent); }
   .event-art { position: relative; aspect-ratio: 16/9; overflow: hidden; background: var(--color-dark); }
   .event-art img { object-fit: cover; transition: transform .35s; }
-  .event:hover img, .event:focus-within img { transform: scale(1.035); }
+  @media (prefers-reduced-motion: no-preference) {
+    .event:focus-within img { transform: scale(1.035); }
+    @media (hover: hover) and (pointer: fine) {
+      .event:hover img { transform: scale(1.035); }
+    }
+  }
   .event-body { padding: clamp(1.25rem, 1.85vw, 2.25rem) clamp(1.25rem, 1.85vw, 2.25rem) 0; }
   .event-category span { color: var(--color-accent); margin-inline: .35rem; }
   .event h3 {
@@ -223,16 +246,12 @@
   .event li svg { width: 18px; height: 18px; }
   .event-status { margin-block: 1.5rem; }
   .event-status .badge { background: var(--color-canvas); border: 0; border-left: 3px solid var(--color-accent); }
-  .event summary {
-    list-style: none;
-    cursor: pointer;
-    justify-content: space-between;
-    font-weight: 700;
-    min-height: 3.5rem;
+  .event-status[data-registration="open"] .badge:first-child { background: var(--color-accent); }
+  .event-status[data-registration="closed"] .badge:first-child {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-color: var(--color-ink);
   }
-  .event summary::-webkit-details-marker { display: none; }
-  .event summary:hover { color: var(--rust); }
-  .event details[open] svg { transform: rotate(45deg); }
   .foot a { display: inline-flex; align-items: center; gap: .25em; min-height: 44px; }
   @media (max-width: 68rem) {
     .mast nav { margin: 0; padding-right: 9rem; gap: 1rem; }
@@ -268,7 +287,7 @@
     .hero-copy h1 { font-size: 20vw; margin-bottom: 1vw; }
     .markings { top: auto; bottom: 2vw; inset-inline: 5%; font-size: 6vw; }
     .stage { height: min(75vw, 32rem); padding-bottom: 5vw; }
-    .environment { background-image: url("/images/Mobile.webp"); background-position: center 77%; }
+    .lab-fallback img { object-position: center 77%; }
     .lab-frame { display: none; }
     .bulletin { grid-template-columns: auto 1fr auto; gap: .2rem .9rem; padding-block: .85rem; }
     .bulletin > svg, .bulletin a { grid-row: 1 / 3; }

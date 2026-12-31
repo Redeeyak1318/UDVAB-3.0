@@ -1,8 +1,9 @@
 import { ArrowDown, ArrowRight, Megaphone } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { IndustrialStripes } from "@/components/ui";
-import { updates } from "@/mocks/home";
+import type { PublicNotice } from "@/types/announcement";
 import { HeroEnvironment } from "@/components/scene/HeroEnvironment";
+import Link from "next/link";
 
 export function Hero() {
   return (
@@ -21,14 +22,16 @@ export function Hero() {
   );
 }
 
-export function Announcement() {
+export function Announcement({ notice }: { notice?: PublicNotice }) {
   return (
     <aside className="bg-dark text-paper" aria-label="Latest announcement">
       <Container className="bulletin">
         <Megaphone aria-hidden className="text-accent" strokeWidth={1.6} />
         <strong>Latest update</strong>
-        <p>{updates[0].title}</p>
-        <a href="#updates" aria-label="All updates"><span>All Updates</span> <ArrowRight aria-hidden /></a>
+        <p>{notice ? <a className="bulletin-title" href={"/updates/" + notice.slug}>
+          {notice.sample && "Sample · "}{notice.title}
+        </a> : "Festival announcements will appear here."}</p>
+        <Link href="/updates" aria-label="All updates"><span>All Updates</span> <ArrowRight aria-hidden /></Link>
       </Container>
     </aside>
   );
