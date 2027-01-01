@@ -6,6 +6,8 @@ import { requireOrganizer } from "@/lib/auth/authorization";
 import { createClient } from "@/lib/supabase/server";
 import { readEvent, type EventDB } from "@/services/managed-events";
 import { downloadPoster, PosterError, retirePoster, uploadPoster } from "@/services/event-posters";
+import { managedSchedule } from "@/services/managed-schedule";
+import { scheduleWarnings } from "@/lib/events/programme";
 import { validateEvent } from "@/lib/events/editor-validation";
 import { eventId, type Outcome, type OrganizerEvent } from "@/lib/events/management";
 
@@ -56,6 +58,18 @@ export async function saveEvent(id: string | null, version: string | null, form:
     if (id && (!current || current.updated_at !== version)) return { message: conflict };
     const { values, errors, upload, original } = validateEvent(form, current, Date.now());
     if (Object.keys(errors).length) return { message: "Correct the highlighted fields.", errors };
+    if (values.starts_at && values.ends_at && values.venue && values.publication_status !== "archived" &&
+        (!current || current.starts_at !== values.starts_at || current.ends_at !== values.ends_at ||
+          current.venue !== values.venue || current.schedule_override !== values.schedule_override ||
+          current.publication_status !== values.publication_status ||
+          current.registration_opens_at !== values.registration_opens_at ||
+          current.registration_deadline !== values.registration_deadline)) {
+      const { items } = await managedSchedule();
+      const warnings = scheduleWarnings(items, values, "event", id);
+      if (warnings.length && form.get("confirmation") !== JSON.stringify(warnings)) {
+        return { warnings, message: "Review the schedule conflicts before saving." };
+      }
+    }
     return await persist(db, current, values, original, upload);
   } catch { return { message: uncertain }; }
 }

@@ -1,0 +1,65 @@
+@layer components {
+  .plan { min-width: 0; }
+  .plan .desk-metrics { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .plan-note { margin-block: .75rem 1.25rem; color: var(--color-secondary); }
+  .plan .button { padding: .65rem 1rem; background: var(--color-accent); color: var(--color-ink); }
+  .plan-tools, .plan-actions, .plan-dialog header {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
+  }
+  .plan-tools :is(button,a), .plan-actions :is(button,a), .plan-dialog header button {
+    padding: .5rem .75rem; border: 1px solid var(--color-line); justify-content: center;
+  }
+  .plan-tools [aria-pressed=true], .plan button:enabled:hover, .plan-actions a:hover {
+    color: var(--color-paper); background: var(--color-ink);
+  }
+  .plan-fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; margin-block: 1rem; }
+  .plan :is(.field,input,select,textarea,fieldset) { min-width: 0; max-width: 100%; }
+  .plan :is(input,select,textarea):focus-visible { outline-offset: 2px; }
+  .plan [role=status]:not(:empty), .plan-group { margin-top: 1rem; }
+  .plan-group ol { margin-top: 1rem; padding-left: .5rem; }
+  .plan .plan-group li {
+    display: grid; grid-template-columns: 10rem minmax(0,1fr) 11rem; gap: 1rem;
+    padding: 1.25rem 1rem; position: relative; border-left: 1px solid var(--color-line);
+    border-top: 1px solid var(--color-line); align-items: start;
+  }
+  .plan-group li::before {
+    content: ""; position: absolute; top: 1.45rem; left: -.35rem;
+    background: var(--color-accent); width: .7rem; height: .7rem;
+  }
+  .plan-group h3, .plan-meta h3 { font-size: 1.2rem; font-weight: 700; }
+  .plan-group .desk-tag { display: inline-block; margin-bottom: .5rem; }
+  .plan .plan-group [data-live=true] { color: var(--rust); font-weight: 700; }
+  .plan-actions { grid-column: 2/-1; }
+  .plan [data-compact=true] li { gap: .5rem; padding: .5rem; border-left: 0; }
+  .plan [data-compact=true] li::before, .plan [data-compact=true] li h3 + p { display: none; }
+  .plan [data-compact=true] h3 { font-size: 1rem; }
+  .plan-dialog {
+    position: fixed; inset: 0; margin: auto; padding: clamp(1rem,3vw,2rem);
+    width: min(46rem,96vw); max-height: 93vh; max-height: 93dvh; overflow: auto;
+    overscroll-behavior: contain; background: var(--color-paper); color: var(--color-ink);
+    border-top: 5px solid var(--color-accent); overflow-wrap: anywhere;
+  }
+  .plan-dialog::backdrop { background: rgb(0 0 0 / 55%); }
+  body:has(.plan-dialog[open]) { overflow: hidden; }
+  .plan-dialog header { justify-content: space-between; margin-bottom: 1rem; }
+  .plan-dialog h2 { font-size: 1.75rem; }
+  .plan-dialog fieldset, .plan-meta { display: grid; gap: .8rem; grid-template-columns: minmax(0,1fr); }
+  .plan-meta { padding: 1rem; margin-bottom: 1rem; background: var(--color-canvas); }
+  .plan-dialog .plan-fields { grid-template-columns: repeat(2,minmax(0,1fr)); margin: 0; }
+  .plan-dialog [role=alert] { padding: .6rem; border-left: 3px solid var(--color-accent); color: var(--rust); }
+  .plan-dialog button:disabled { opacity: .6; }
+  @media (max-width: 85rem) {
+    .plan .desk-metrics { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  }
+  @media (max-width: 68rem) {
+    .plan-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .plan .plan-group li { grid-template-columns: 8rem minmax(0,1fr); }
+    .plan-group li > div:nth-child(3) { grid-column: 2; }
+  }
+  @media (max-width: 42rem) {
+    .plan .desk-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .plan .plan-fields, .plan .plan-group li { grid-template-columns: minmax(0,1fr); }
+    .plan .plan-group li > div { grid-column: 1; }
+    .plan-tools button { flex: 1 1 auto; }
+  }
+}

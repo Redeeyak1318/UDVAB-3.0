@@ -170,3 +170,11 @@
   @keyframes slot-in { from { opacity: 0; transform: translateY(5px); } }
   @keyframes slot-pulse { to { opacity: .55; } }
 }
+
+@layer components {
+  .programme-thumb { position: relative; aspect-ratio: 16/9; background: var(--color-dark); }
+  .programme-now { border-left: 4px solid var(--color-accent); padding: .5rem .6rem; background: var(--color-paper); }
+  .programme-info, .programme-feature { overflow-wrap: anywhere; }
+  .programme-actions { flex-wrap: wrap; }
+  .programme-feature a { font-weight: 700; }
+}

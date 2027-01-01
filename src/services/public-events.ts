@@ -15,7 +15,7 @@ const transport = {
 };
 
 // Never bind cookies or an organizer access token to these reads.
-function reader() {
+export function publicReader() {
   const { url, key } = supabaseConfig();
   return createClient(url, key, transport);
 }
@@ -25,7 +25,7 @@ type Row = Omit<OrganizerEvent, "publication_status" | "published_at">;
 const date = new Intl.DateTimeFormat("en-IN", { timeZone: site.timeZone, dateStyle: "medium" });
 const time = new Intl.DateTimeFormat("en-IN", { timeZone: site.timeZone, hour: "numeric", minute: "2-digit", hour12: true });
 
-async function authorizedForm(db: ReturnType<typeof reader>, id: string) {
+async function authorizedForm(db: ReturnType<typeof publicReader>, id: string) {
   const { data, error } = await db.rpc("registration_form", { event_id: id });
   if (error) throw new Error("Registration unavailable");
   if (typeof data !== "string") return null;
@@ -36,10 +36,14 @@ async function authorizedForm(db: ReturnType<typeof reader>, id: string) {
 }
 
 export async function publicForm(id: string) {
-  return eventId.test(id) ? authorizedForm(reader(), id) : null;
+  if (!eventId.test(id)) return null;
+  const db = publicReader();
+  const { data, error } = await db.from("events").select("schedule_override").eq("id", id).maybeSingle();
+  if (error) throw new Error("Registration unavailable");
+  return data && !data.schedule_override ? authorizedForm(db, id) : null;
 }
 
-async function present(db: ReturnType<typeof reader>, row: Row, now: number): Promise<PublicEvent> {
+async function present(db: ReturnType<typeof publicReader>, row: Row, now: number, checkForm = true): Promise<PublicEvent> {
   const start = Date.parse(row.starts_at ?? "");
   const event: PublicEvent = {
     id: row.id, slug: row.slug, title: row.title, category: row.category,
@@ -60,7 +64,7 @@ async function present(db: ReturnType<typeof reader>, row: Row, now: number): Pr
     registrationUrl: null, registrationStatus: "tba", completed: false, serverNow: now,
   };
   const initial = eventStatus(event, now);
-  if (initial.registrationStatus === "tba" && (row.registration_status_override === "open" ||
+  if (checkForm && !row.schedule_override && initial.registrationStatus === "tba" && (row.registration_status_override === "open" ||
       (!row.registration_status_override && row.registration_opens_at && row.registration_deadline))) {
     event.formEligible = Boolean(await authorizedForm(db, row.id));
   }
@@ -79,13 +83,12 @@ function snapshot(rows: Row[], events: PublicEvent[], now: number) {
   return { events, now, refreshIn };
 }
 
-export async function publicCatalogue({ featuredOnly = false } = {}) {
-  const db = reader();
+export async function publicCatalogue({ home = false } = {}) {
+  const db = publicReader();
   const rows: Row[] = [];
   for (;;) {
     const query = db.from("events").select(columns, { count: "exact" });
-    const selection = featuredOnly ? query.eq("is_featured", true) : query;
-    const { data, count, error } = await selection
+    const { data, count, error } = await query
       .order("starts_at", { nullsFirst: false }).order("id").range(rows.length, rows.length + 499);
     if (error || !data || count === null) throw new Error("Events unavailable");
     rows.push(...data);
@@ -95,7 +98,7 @@ export async function publicCatalogue({ featuredOnly = false } = {}) {
   const now = Date.now();
   const events: PublicEvent[] = [];
   for (let i = 0; i < rows.length; i += 6) {
-    events.push(...await Promise.all(rows.slice(i, i + 6).map(row => present(db, row, now))));
+    events.push(...await Promise.all(rows.slice(i, i + 6).map(row => present(db, row, now, !home || row.is_featured))));
   }
   return snapshot(rows, events, now);
 }
@@ -103,7 +106,7 @@ export async function publicCatalogue({ featuredOnly = false } = {}) {
 // Request-local deduplication for metadata and the page.
 export const publicDetail = cache(async (slug: string) => {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return null;
-  const db = reader();
+  const db = publicReader();
   const { data, error } = await db.from("events").select(columns).eq("slug", slug).maybeSingle<Row>();
   if (error) throw new Error("Event unavailable");
   if (!data) return null;
@@ -113,7 +116,7 @@ export const publicDetail = cache(async (slug: string) => {
 
 export async function publicPoster(id: string) {
   if (!eventId.test(id)) return null;
-  const lookup = await reader().from("events").select("poster_path").eq("id", id).maybeSingle();
+  const lookup = await publicReader().from("events").select("poster_path").eq("id", id).maybeSingle();
   const path = lookup.data?.poster_path;
   if (lookup.error || typeof path !== "string" || path.length > 512 ||
       !/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\.(?:jpe?g|png|webp)$/.test(path)) return null;

@@ -3,7 +3,8 @@ import { Schedule } from "@/components/events/Schedule";
 import { Container } from "@/components/layout/Container";
 import { Footer } from "@/components/layout/Footer";
 import { Navigation } from "@/components/layout/Navigation";
-import { getEventCatalogue } from "@/services/events";
+import { publicSchedule } from "@/services/public-schedule";
+import { EventRefresh } from "@/components/events/EventRefresh";
 import "../home.css";
 import "../sections.css";
 import "./schedule.css";
@@ -17,15 +18,21 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
     if (Array.isArray(value)) value.forEach(entry => initial.append(key, entry));
     else if (value !== undefined) initial.set(key, value);
   }
-  const preview = process.env.NODE_ENV === "development" && initial.get("preview") === "1";
-  const { events, now } = await getEventCatalogue({ preview });
+  const data = await publicSchedule().catch(() => null);
   return (
     <div className="festival" id="schedule">
-      <a href="#event-search" className="skip">Skip to event search</a>
+      <a href="#programme" className="skip">Skip to schedule</a>
       <Navigation page="schedule" />
-      <main>
+      <main id="programme" tabIndex={-1}>
         <Container className="programme">
-          <Schedule items={events} initialNow={now} initialSearch={initial.toString()} preview={preview} />
+          {data && !data.unavailable ? <>
+            <EventRefresh interval={data.refreshIn} snapshot={data.now} />
+            <Schedule items={data.items} initialNow={data.now} initialSearch={initial.toString()} />
+          </> : <section className="programme-head">
+            <h1>Schedule temporarily unavailable</h1>
+            <p>We couldn’t load the festival schedule. Please try again.</p>
+            <a className="button" href={initial.size ? "/schedule?" + initial.toString() : "/schedule"}>Retry</a>
+          </section>}
         </Container>
       </main>
       <Footer page="schedule" />

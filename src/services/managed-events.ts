@@ -9,7 +9,7 @@ export type EventDB = Awaited<ReturnType<typeof createClient>>;
 const summary = "id,title,slug,category,venue,poster_path,poster_alt,is_featured,starts_at,ends_at,schedule_override,registration_required,registration_status_override,registration_opens_at,registration_deadline,publication_status,published_at,expires_at,updated_at";
 const columns = summary + ",short_description,description,schedule_changed,participation_type,minimum_team_size,maximum_team_size,eligibility,rules,prizes,registration_fee,fee_basis,registration_instructions,coordinator_name,coordinator_contact";
 
-async function allRows<T>(load: (offset: number) => PromiseLike<{
+export async function allRows<T>(load: (offset: number) => PromiseLike<{
   data: T[] | null; error: unknown; count: number | null;
 }>) {
   const rows: T[] = [];

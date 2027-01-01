@@ -49,7 +49,7 @@ type PublicationState = {
   nextChange: number | null;
 };
 export type ManagedRow = EventSummary & PublicationState & { registration: RegistrationStatus };
-export type Outcome = { message: string; errors?: Record<string, string>; saved?: string; cleanup?: boolean };
+export type Outcome = { message: string; warnings?: string[]; errors?: Record<string, string>; saved?: string; cleanup?: boolean };
 
 export function effectivePublication(
   event: Pick<EventSummary, "publication_status" | "published_at" | "expires_at">, now: number,

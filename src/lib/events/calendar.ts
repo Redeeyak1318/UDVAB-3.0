@@ -34,20 +34,20 @@ export function downloadCalendar(row: ScheduleRow) {
   const { event, start, end } = row;
   const id = encodeURIComponent(event.id);
   const url = new URL("/schedule", window.location.origin);
-  if (process.env.NODE_ENV === "development" && event.isSample) url.search = "preview=1";
+
   url.hash = "slot-" + id;
   const data = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//UDVAB//Schedule//EN",
     "BEGIN:VEVENT", "UID:" + id + "@udvab", "DTSTAMP:" + utc(Date.now()),
     "DTSTART:" + utc(start), "DTEND:" + utc(end),
-    "SUMMARY:" + escapeText((event.isSample ? "[Sample] " : "") + event.title),
+    "SUMMARY:" + escapeText(event.title),
     "LOCATION:" + escapeText(event.venue ?? ""),
-    "DESCRIPTION:" + escapeText(event.description || event.shortDescription),
+    "DESCRIPTION:" + escapeText(event.description || ("activity" in event ? event.category : event.shortDescription)),
     "URL:" + url.href, "END:VEVENT", "END:VCALENDAR", "",
   ].map(fold).join("\r\n");
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([data], { type: "text/calendar;charset=utf-8" }));
-  link.download = event.slug + ".ics";
+  link.download = ("activity" in event ? event.id : event.slug) + ".ics";
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }

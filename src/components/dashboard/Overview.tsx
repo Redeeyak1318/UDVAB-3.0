@@ -2,7 +2,7 @@ import { CalendarClock, CalendarDays, CheckCheck, ClipboardPen, FilePlus2, MailP
   Megaphone, Newspaper, TicketCheck, UserPlus, Users, type LucideIcon } from "lucide-react";
 import { IndustrialStripes } from "@/components/ui";
 import Link from "next/link";
-import { team, events as eventPath } from "./navigation";
+import { team, schedule as schedulePath, events as eventPath } from "./navigation";
 import { categories } from "@/types/announcement";
 import { site } from "@/config/site";
 import type { dashboardOverview, Result } from "@/services/dashboard";
@@ -34,7 +34,7 @@ const actions = new Map<string, string>([
   ["ownership_transfers.initiate", "Ownership transfer initiated"], ["ownership_transfers.cancel", "Ownership transfer cancelled"],
   ["ownership_transfers.accept", "Ownership transferred"],
 ]);
-for (const [table, label] of Object.entries({ events: "Event", announcements: "Announcement", site_settings: "Website setting" })) {
+for (const [table, label] of Object.entries({ events: "Event", schedule_activities: "Activity", announcements: "Announcement", site_settings: "Website setting" })) {
   for (const [key, verb] of Object.entries({ insert: "created", update: "edited", delete: "deleted", publication_change: "publication changed" })) {
     actions.set(table + "." + key, label + " " + verb);
   }
@@ -42,11 +42,12 @@ for (const [table, label] of Object.entries({ events: "Event", announcements: "A
 
 function QuickActions({ owner }: { owner: boolean }) {
   const items: [string, LucideIcon][] = [
-    ["Publish Update", Megaphone], ["Manage Schedule", CalendarClock],
+    ["Publish Update", Megaphone],
   ];
   return <section className="desk-panel">
     <h2>Quick actions</h2>
     <div className="desk-quick"><Link href={eventPath + "/new"} prefetch={false}><FilePlus2 size={18} aria-hidden />Create Event</Link>
+      <Link href={schedulePath} prefetch={false}><CalendarClock size={18} aria-hidden />Manage Schedule</Link>
       {items.map(([label, Icon]) => <button key={label} disabled>
       <Icon aria-hidden size={18} />{label}<small className="technical">Soon</small>
     </button>)}{owner && <Link href={team + "?invite=1"} prefetch={false}><UserPlus size={18} aria-hidden />Invite Admin</Link>}</div>

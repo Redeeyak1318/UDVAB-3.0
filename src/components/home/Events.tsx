@@ -12,18 +12,21 @@ import { EventRefresh } from "@/components/events/EventRefresh";
 import { isExpired, useEventClock } from "@/components/events/useEventClock";
 import { useSavedEvents } from "@/components/events/useSavedEvents";
 import { eventStatus } from "@/lib/events/status";
-import type { publicCatalogue } from "@/services/public-events";
+import type { publicSchedule } from "@/services/public-schedule";
+import { linkedEvent, scheduleRows } from "@/lib/events/schedule";
 import { Timeline } from "./Timeline";
 
-type Snapshot = Awaited<ReturnType<typeof publicCatalogue>>;
-const empty: Snapshot["events"] = [];
+type Snapshot = Awaited<ReturnType<typeof publicSchedule>>;
+const empty: Snapshot["items"] = [];
 
 export function FeaturedEvents({ snapshot }: { snapshot: Snapshot | null }) {
   const router = useRouter();
   const [retrying, retry] = useTransition();
   const { saved, toggle } = useSavedEvents();
-  const now = useEventClock(snapshot?.events ?? empty, snapshot?.now ?? 0);
-  const featuredEvents = snapshot?.events.filter(event => !isExpired(event, now)) ?? [];
+  const now = useEventClock(snapshot?.items ?? empty, snapshot?.now ?? 0);
+  const items = snapshot?.items.filter(event => !isExpired(event, now)) ?? [];
+  const featuredEvents = items.filter(linkedEvent).filter(event => event.isFeatured);
+  const timeline = scheduleRows(items, now);
   const hasEvents = featuredEvents.length > 0;
 
   return <>
@@ -62,11 +65,11 @@ export function FeaturedEvents({ snapshot }: { snapshot: Snapshot | null }) {
       <Container>
         <div className="schedule-header">
           <SectionHeading>Schedule</SectionHeading>
-          <p className="technical">Featured lineup / All times in IST</p>
+          <p className="technical">Festival lineup / All times in IST</p>
           <Link href="/schedule" className="inline-flex min-h-11 items-center gap-2 font-bold hover:underline">Full schedule <ArrowUpRight size={18} aria-hidden /></Link>
         </div>
-        {hasEvents ? <Timeline events={featuredEvents} /> : (
-          <p className="mt-6">{snapshot ? "Featured event times will appear here." : "Event times are temporarily unavailable."}</p>
+        {snapshot && !snapshot.unavailable && timeline.length ? <Timeline rows={timeline} /> : (
+          <p className="mt-6">{snapshot && !snapshot.unavailable ? "Festival times will appear here." : "Event times are temporarily unavailable."}</p>
         )}
       </Container>
     </section>

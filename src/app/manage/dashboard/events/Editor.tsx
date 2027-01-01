@@ -142,7 +142,11 @@ export function Editor(props: Props) {
     setBusy(true);
     setFeedback(null);
     try {
-      const result = await saveEvent(event?.id ?? null, event?.updated_at ?? null, form);
+      let result = await saveEvent(event?.id ?? null, event?.updated_at ?? null, form);
+      if (result.warnings && window.confirm(result.message + "\n\n" + result.warnings.join("\n") + "\n\nProceed anyway?")) {
+        form.set("confirmation", JSON.stringify(result.warnings));
+        result = await saveEvent(event?.id ?? null, event?.updated_at ?? null, form);
+      }
       if (result.saved) {
         changed.current = false;
         router.replace(root + "/" + result.saved + "/preview?saved=" + (result.cleanup ? "review" : "yes"));
@@ -283,7 +287,7 @@ export function Editor(props: Props) {
         <p className="ops-help">Drafts and archives clear publication times. Release requires both descriptions, start and end times, and venue.</p>
         {event && <Link href={root + "/" + event.id + "/preview"} target="_blank" rel="noopener">Preview saved version ↗</Link>}
         <div tabIndex={-1} ref={summary} role="status">
-          {feedback && <p className="ops-note">{feedback.message} {Object.values(feedback.errors ?? {}).join(" ")}</p>}
+          {feedback && <p className="ops-note">{feedback.message} {Object.values(feedback.errors ?? {}).join(" ")} {feedback.warnings?.join(" · ")}</p>}
           {busy && <p>{poster ? "Validating poster and saving…" : "Saving event…"}</p>}
         </div>
         <button type="submit" disabled={disabled} value="draft">{event?.publication_status === "archived" ? "Restore as draft" :

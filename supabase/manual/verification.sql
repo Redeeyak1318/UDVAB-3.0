@@ -2,9 +2,9 @@
 begin transaction read only;
 
 -- One row per expectation plus an overall structural result. A missing object
--- fails its check. Run after 001–007. No policies or RPCs are exercised here.
+-- fails its check. Run after 001–008. No policies or RPCs are exercised here.
 with
-app(name) as (values ('events'),('announcements'),('admin_members'),
+app(name) as (values ('events'),('schedule_activities'),('announcements'),('admin_members'),
   ('admin_invitations'),('site_settings'),('audit_logs'),('ownership_transfers')),
 relations as (
   select name, c.oid as rel, c.relrowsecurity as rls from app
@@ -18,7 +18,7 @@ auth_columns(tbl,col,kind) as (values
   ('sessions','not_after','timestamptz')
 ),
 required_triggers(tbl,trig,fn,mask) as (
-  select name,'stamp','stamp',23 from app where name <> 'audit_logs'
+  select name,'stamp',case when name='schedule_activities' then 'stamp_activity' else 'stamp' end,23 from app where name <> 'audit_logs'
   union all select name,'audit_change','record_change',29 from app where name <> 'audit_logs'
   union all select 'admin_members','preserve_owner','require_owner',29
   union all select 'admin_members','revoke_pending_offers','cancel_stale_offers',17
@@ -38,6 +38,7 @@ routines(sig,visitor,signed_in,definer) as (
     ('udvab_private.is_publication_visible(text,timestamptz,timestamptz)',true,true,false),
     ('udvab_private.form_url(text)',false,true,false),
     ('udvab_private.stamp()',false,false,false),
+    ('udvab_private.stamp_activity()',false,false,false),
     ('udvab_private.member_role()',false,true,true),
     ('udvab_private.media_access(text)',false,true,true),
     ('udvab_private.google_email(uuid)',false,false,true),
@@ -52,6 +53,8 @@ required_policies(tbl,pol,who,mode,operation) as (values
   ('events','public_events','anon,authenticated','PERMISSIVE','SELECT'),
   ('announcements','public_announcements','anon,authenticated','PERMISSIVE','SELECT'),
   ('site_settings','public_settings','anon,authenticated','PERMISSIVE','SELECT'),
+  ('schedule_activities','public_activities','anon,authenticated','PERMISSIVE','SELECT'),
+  ('schedule_activities','staff_activities','authenticated','PERMISSIVE','ALL'),
   ('events','staff_events','authenticated','PERMISSIVE','ALL'),
   ('announcements','staff_notices','authenticated','PERMISSIVE','ALL'),
   ('site_settings','owner_settings','authenticated','PERMISSIVE','ALL'),
@@ -68,11 +71,11 @@ required_policies(tbl,pol,who,mode,operation) as (values
 rights as (
   select r.name, r.rel, role_name, op, a.attname,
     case when op='SELECT' then
-      case when r.name in ('events','announcements','site_settings') then
+      case when r.name in ('schedule_activities','events','announcements','site_settings') then
         a.attname not in ('created_by','updated_by','registration_url')
         and not (r.name='site_settings' and a.attname='created_at')
       else role_name='authenticated' end
-    else role_name='authenticated' and r.name in ('events','announcements','site_settings')
+    else role_name='authenticated' and r.name in ('schedule_activities','events','announcements','site_settings')
       and a.attname not in ('id','event_date','created_by','updated_by','created_at','updated_at') end as wanted,
     has_column_privilege(role_name::name,r.rel,a.attnum,op) as permitted
   from relations r join pg_attribute a on a.attrelid=r.rel and a.attnum>0 and not a.attisdropped
@@ -182,7 +185,7 @@ select label,expected,actual,case when expected=actual then 'PASS' else 'FAIL' e
 
 -- Supporting inventories for manual review of definitions and extra policies.
 
-with expected(name) as (values ('events'),('announcements'),('admin_members'),
+with expected(name) as (values ('events'),('schedule_activities'),('announcements'),('admin_members'),
   ('admin_invitations'),('site_settings'),('audit_logs'),('ownership_transfers'))
 select e.name, c.oid is not null as present, c.relrowsecurity as rls_enabled,
   case when e.name <> 'audit_logs' then exists (

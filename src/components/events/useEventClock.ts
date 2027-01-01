@@ -1,20 +1,20 @@
 import { useEffect, useState } from "react";
-import type { PublicEvent } from "@/types/event";
+import type { ScheduleItem } from "@/lib/events/schedule";
 
 // Keep the server epoch for each snapshot, including when a dialog opens later.
-const anchors = new WeakMap<PublicEvent, number>();
+const anchors = new WeakMap<ScheduleItem, number>();
 
-export function eventNow(event: PublicEvent) {
+export function eventNow(event: ScheduleItem) {
   const anchor = anchors.get(event);
   return anchor === undefined ? event.serverNow : Math.floor(anchor + performance.now());
 }
 
-export function isExpired(event: PublicEvent, now: number) {
+export function isExpired(event: ScheduleItem, now: number) {
   return event.expiresAt != null && !(Date.parse(event.expiresAt) > now);
 }
 
 // One clock for the whole catalogue. Wake at an event boundary or IST midnight.
-export function useEventClock(events: readonly PublicEvent[], initialNow: number, alerts = false) {
+export function useEventClock(events: readonly ScheduleItem[], initialNow: number, alerts = false) {
   const [now, setNow] = useState(initialNow);
   useEffect(() => {
     const elapsed = performance.now();

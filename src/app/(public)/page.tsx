@@ -4,7 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Hero, Announcement } from "@/components/home/Hero";
 import { FeaturedEvents } from "@/components/home/Events";
 import { FestivalInfo } from "@/components/home/FestivalInfo";
-import { publicCatalogue } from "@/services/public-events";
+import { publicSchedule } from "@/services/public-schedule";
 import { homeNotices } from "@/services/announcements";
 import { connection } from "next/server";
 import "./home.css";
@@ -14,7 +14,7 @@ export default async function Home() {
   await connection();
   const [notices, featured] = await Promise.all([
     homeNotices(),
-    publicCatalogue({ featuredOnly: true }).catch(() => null),
+    publicSchedule(true).catch(() => null),
   ]);
   return (
     <div className="festival" id="home">

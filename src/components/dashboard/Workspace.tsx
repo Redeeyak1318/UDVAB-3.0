@@ -7,7 +7,7 @@ import { ChevronDown, ExternalLink, Menu, PanelLeftClose, PanelLeftOpen, X } fro
 import { AccountAction } from "@/app/manage/Controls";
 import { IndustrialStripes } from "@/components/ui";
 import { Avatar } from "./Avatar";
-import { navigation, overview, profile, team, events } from "./navigation";
+import { navigation, overview, profile, team, events, schedule } from "./navigation";
 
 type Identity = { name: string; picture: string | null; role: string; owner: boolean };
 
@@ -107,7 +107,7 @@ export function Workspace({ person, compact, children }: {
         <button className="desk-open" aria-label="Open navigation" aria-haspopup="dialog"
           onClick={() => drawer.current?.showModal()}><Menu aria-hidden /></button>
         <nav aria-label="Breadcrumb"><Link href={overview}>Management</Link>
-          <span aria-current="page">{path === profile ? "My Profile" : path === team ? "Team Management" : path.startsWith(events) ? "Events" : "Overview"}</span>
+          <span aria-current="page">{path === profile ? "My Profile" : path === schedule ? "Schedule" : path === team ? "Team Management" : path.startsWith(events) ? "Events" : "Overview"}</span>
         </nav>
         <Link className="desk-visit" href="/" aria-label="View Website"><span>View Website</span><ExternalLink size={16} aria-hidden /></Link>
         <ProfileMenu person={person} />
