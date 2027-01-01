@@ -13,6 +13,12 @@ export const privateHeaders = {
 export async function refreshSession(request: NextRequest) {
   const pending: Parameters<SetAllCookies>[0] = [];
   const headers = new Headers(privateHeaders);
+  // A native POST under no-referrer can serialize its Origin as null.
+  if (process.env.NODE_ENV === "development" && process.env.UDVAB_LOCAL_FORMS_SETUP &&
+      request.headers.get("host") === "localhost:3000" &&
+      request.nextUrl.pathname === "/manage/dashboard/registrations/forms") {
+    headers.set("Referrer-Policy", "same-origin");
+  }
   // Server Actions write their own cookies. Never race a logout with a refresh.
   if (request.method !== "POST" && request.cookies.getAll().some(({ name }) =>
     name === cookieOptions.name || name.startsWith(cookieOptions.name + "."))) {

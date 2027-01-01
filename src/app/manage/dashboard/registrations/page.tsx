@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { requireOrganizer } from "@/lib/auth/authorization";
+import { registrations } from "@/components/dashboard/navigation";
 import { eventDirectory } from "@/services/managed-events";
 import { policyEvents } from "@/services/registration-foundation";
 import { Directory } from "./Directory";
@@ -8,5 +11,9 @@ export default async function Registrations({searchParams}:PageProps<"/manage/da
   const [{items,serverNow},policies,params] = await Promise.all([eventDirectory(),policyEvents(),searchParams]);
   const next = items.reduce<number | null>((at,row) => row.nextChange !== null &&
     (at === null || row.nextChange < at) ? row.nextChange : at, null);
-  return <Directory policies={policies} saved={params.saved==="1" || params.saved==="policy"} items={items} now={serverNow} next={next} />;
+  const { role } = await requireOrganizer();
+  return <>
+    {role === "owner" && <div className="mb-3 text-right"><Link className="technical underline" href={registrations + "/forms"} prefetch={false}>Google Forms connection</Link></div>}
+    <Directory policies={policies} saved={params.saved==="1" || params.saved==="policy"} items={items} now={serverNow} next={next} />
+  </>;
 }

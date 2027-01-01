@@ -1,5 +1,7 @@
 # UDVAB database foundation
 
+See [Google Forms authorization and rotation](manual/google-forms-connection.md) for Phase 06B.2A. No additional SQL is required.
+
 The management dashboard, public Events, Schedule, Updates, Registration and homepage notices use Supabase. See [Registration management and verification](manual/registrations.md) for Phase 06A. For Phase 06B.1 see the [permanent architecture](../docs/registration-architecture.md) and [installation and verification guide](manual/registration-foundation.md). SQL never sends email. Use a disposable Supabase project for the first review. Keep the SQL Editor, migration credentials and service keys private.
 
 **Existing installations through 009** — apply only migrations/010_registration_foundation.sql. Run manual/verification.sql, manual/verify_team.sql, manual/verify_schedule.sql, manual/verify_updates.sql and manual/verify_registration_foundation.sql in that order. Keep udvab_private unexposed. Only policy editing and Owner-managed grants are active. The private record, member, field, source, history and sync tables have no client policies.

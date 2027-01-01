@@ -1,6 +1,6 @@
 # UDVAB 3.0 registration architecture
 
-This is the authoritative registration roadmap. Phase 06A controls public registration eligibility and Google Forms redirects. Phase 06B.1 adds a private schema, configurable policies and Owner-managed grants. Only policy management and permission administration are active in this subphase after migration 010. The remaining decisions describe future work.
+This is the authoritative registration roadmap. Phase 06A controls public registration eligibility and Google Forms redirects. Phase 06B.1 adds a private schema, configurable policies and Owner-managed grants. Phase 06B.2A adds [Owner-only Google Forms authorization](../supabase/manual/google-forms-connection.md). The standalone local launcher stores the grant in server configuration. The dashboard checks Google UserInfo and scopes without reading forms or participant data. Event-specific permissions never grant connection access. The remaining decisions describe future work.
 
 ## Approved decisions
 
@@ -25,7 +25,8 @@ This is the authoritative registration roadmap. Phase 06A controls public regist
 | Phase | Deliverable | State |
 | --- | --- | --- |
 | 06B.1 | Database foundation, registration policies and organizer permissions | Implemented in source, requires 010 and runtime verification |
-| 06B.2 | Google Forms connection and synchronization | Planned |
+| 06B.2A | Google Forms OAuth and connection testing | Implemented in source, pending manual authorization |
+| Later 06B.2 | Mapping and synchronization | Planned |
 | 06B.3 | Participant records, teams and duplicates | Planned |
 | 06B.4 | Payments, approvals, capacity and waitlists | Planned |
 | 06B.5 | Notifications and exports | Planned |
