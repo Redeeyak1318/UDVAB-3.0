@@ -37,12 +37,12 @@ export function connectHeroScroll(canvas: HTMLCanvasElement, seek: (progress: nu
   const handoff = exitHandoff(track, hero, navbar, strip, grid);
   let lastProgress = -1;
   const playhead = { value: 0 };
-  const cards = grid.querySelectorAll<HTMLElement>(".event");
+  const cards = grid.querySelectorAll<HTMLElement>(".featured-grid > .event:nth-child(-n+3)");
   const context = gsap.context(() => {
     const timeline = gsap.timeline({ paused: true });
     timeline.to(playhead, { value: 1, ease: "none", duration: 1 });
     // A small lift only. The portal must always contain real, visible cards.
-    timeline.fromTo(cards, { y: 16 }, {
+    if (cards.length) timeline.fromTo(cards, { y: 16 }, {
       y: 0, duration: 0.095, stagger: 0.012, ease: "power2.out", immediateRender: false,
     }, 0.815);
 

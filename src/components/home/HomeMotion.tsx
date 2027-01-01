@@ -35,7 +35,7 @@ export function HomeMotion() {
         if (!section || !targets?.length) return;
         const tween = gsap.from(targets, {
           paused: true, immediateRender: false, y: cards ? 24 : 20, opacity: 0,
-          duration: cards ? 0.65 : 0.6, stagger: 0.1, ease: "power2.out",
+          duration: cards ? 0.65 : 0.6, stagger: Math.min(0.1, 0.4 / Math.max(1, targets.length - 1)), ease: "power2.out",
           clearProps: "transform,opacity",
         });
         pending.set(section, tween);
@@ -45,7 +45,7 @@ export function HomeMotion() {
       // The desktop portal owns its card animation. Never fade its live content.
       if (window.matchMedia("(max-width: 54rem)").matches) {
         reveal(".event-heading", "h2");
-        reveal("#events .grid", ".event", true);
+        reveal("#events .featured-grid", ".event", true);
       }
       reveal(".schedule-header", "h2");
       reveal(".timeline", "li");

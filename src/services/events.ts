@@ -55,10 +55,10 @@ function publicEvent(event: FestivalEvent, now: number): PublicEvent {
   };
 }
 
-export async function getEventCatalogue({ featuredOnly = false, preview = false, registrationPreview = false } = {}) {
+export async function getEventCatalogue({ preview = false, registrationPreview = false } = {}) {
   const now = Date.now();
   const published = eventRecords.filter(event =>
-    event.publicationStatus === "published" && (!featuredOnly || event.isFeatured));
+    event.publicationStatus === "published");
   const records = process.env.NODE_ENV === "development" && registrationPreview
     ? (await import("@/mocks/registration-preview")).previewRegistrations(published, now)
     : process.env.NODE_ENV === "development" && preview
@@ -66,8 +66,4 @@ export async function getEventCatalogue({ featuredOnly = false, preview = false,
     : published;
   const events = records.map(event => publicEvent(event, now));
   return { events, now };
-}
-
-export async function listPublicEvents(options?: { featuredOnly?: boolean }): Promise<PublicEvent[]> {
-  return (await getEventCatalogue(options)).events;
 }

@@ -8,12 +8,16 @@ import type { PublicEvent } from "@/types/event";
 import { RegistrationBadges } from "./RegistrationBadges";
 import type { EventStatus } from "@/lib/events/status";
 
-type Discovery = {
+type CardActions = {
   status: EventStatus;
   saved: boolean;
   toggle: (id: string) => void;
-  list: boolean;
 };
+
+type CardProps = { event: PublicEvent } & (
+  | { discovery: CardActions & { list: boolean } }
+  | { featured: CardActions }
+);
 
 function EventInformation({ event }: { event: PublicEvent }) {
   const { date, time, venue, participationType, minimumTeamSize: min, maximumTeamSize: max } = event;
@@ -38,17 +42,18 @@ function EventInformation({ event }: { event: PublicEvent }) {
   );
 }
 
-export function EventCard({ event, discovery }: { event: PublicEvent; discovery?: Discovery }) {
+export function EventCard(props: CardProps) {
+  const { event } = props;
+  const actions = "featured" in props ? props.featured : props.discovery;
+  const discovery = "discovery" in props ? props.discovery : undefined;
   const status = discovery?.status;
   const Heading = discovery ? "h2" : "h3";
   return (
     <article id={event.id} className={discovery ? "event" : "event flex min-w-0 flex-col"}>
-      {discovery && (
-        <button type="button" className="save-event" aria-pressed={discovery.saved}
-          aria-label={`Save ${event.title}`} onClick={() => discovery.toggle(event.id)}>
-          <Bookmark aria-hidden size={20} fill={discovery.saved ? "currentColor" : "none"} />
-        </button>
-      )}
+      <button type="button" className="save-event" aria-pressed={actions.saved}
+        aria-label={`Save ${event.title}`} onClick={() => actions.toggle(event.id)}>
+        <Bookmark aria-hidden size={20} fill={actions.saved ? "currentColor" : "none"} />
+      </button>
       {status && <span className="poster-status technical"
         data-state={status.completed ? "completed" : status.registrationStatus}>{event.managed && status.registrationStatus === "not-required" ? "Registration not required" : status.label}</span>}
       <div className="event-art">
@@ -67,7 +72,7 @@ export function EventCard({ event, discovery }: { event: PublicEvent; discovery?
       </div>
       <div className="event-body flex flex-1 flex-col wrap-anywhere">
         <p className="technical event-category">
-          {event.category}{event.isFeatured && " / Featured"}{event.isSample && <> <span>/</span> Sample event</>}
+          {event.category}{discovery && event.isFeatured && " / Featured"}{event.isSample && <> <span>/</span> Sample event</>}
         </p>
         <Heading>{event.title}</Heading>
         {status ? (
@@ -85,7 +90,7 @@ export function EventCard({ event, discovery }: { event: PublicEvent; discovery?
               <li><MapPin aria-hidden />{event.venue ?? "Venue to be confirmed"}</li>
               <li><Users aria-hidden />{event.participationType ?? "Format to be confirmed"}</li>
             </ul>
-            <RegistrationBadges event={event} />
+            <RegistrationBadges status={actions.status} />
           </>
         )}
         <Divider />

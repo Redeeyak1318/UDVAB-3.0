@@ -66,7 +66,7 @@ function EventDetails({ selection, dismiss }: { selection: Selection; dismiss: (
       panel.close();
       root.style.overflow = overflow;
       root.style.scrollbarGutter = scrollbarGutter;
-      const target = trigger.isConnected ? trigger : document.getElementById("event-search");
+      const target = trigger.isConnected ? trigger : document.getElementById("event-search") ?? document.getElementById("events");
       target?.focus({ preventScroll: true });
     };
   }, [trigger]);

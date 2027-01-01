@@ -1,17 +1,12 @@
-"use client";
-
-import { useMemo } from "react";
 import { Badge } from "@/components/ui";
-import { eventStatus } from "@/lib/events/status";
-import { registrationLabels, type PublicEvent } from "@/types/event";
-import { useEventClock } from "./useEventClock";
+import type { EventStatus } from "@/lib/events/status";
+import { registrationLabels } from "@/types/event";
 
-export function RegistrationBadges({ event }: { event: PublicEvent }) {
-  const events = useMemo(() => [event], [event]);
-  const now = useEventClock(events, event.serverNow);
-  const { registrationStatus, completed } = eventStatus(event, now);
+export function RegistrationBadges({ status }: { status: EventStatus }) {
+  const { registrationStatus, completed, closing } = status;
   return <div className="event-status flex flex-wrap gap-2" data-registration={registrationStatus}>
-    <Badge>{registrationLabels[registrationStatus]}</Badge>
+    <Badge>{registrationStatus === "not-required" ? "Registration not required" : registrationLabels[registrationStatus]}</Badge>
     {completed && <Badge>Completed</Badge>}
+    {closing && <span className="technical self-center">{closing}</span>}
   </div>;
 }

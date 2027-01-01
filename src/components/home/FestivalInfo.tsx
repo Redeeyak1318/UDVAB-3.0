@@ -5,26 +5,12 @@ import { SectionHeading } from "@/components/ui";
 import { site } from "@/config/site";
 import { registrationNotice } from "@/mocks/home";
 import type { PublicNotice } from "@/types/announcement";
-import { listPublicEvents } from "@/services/events";
-import { Timeline } from "./Timeline";
 import Link from "next/link";
 
-export async function FestivalInfo({ notices }: { notices: PublicNotice[] }) {
-  const featuredEvents = await listPublicEvents({ featuredOnly: true });
+export function FestivalInfo({ notices }: { notices: PublicNotice[] }) {
   const [featured, ...more] = notices;
   return (
     <>
-      <section id="schedule" className="band schedule">
-        <Container>
-          <div className="schedule-header">
-            <SectionHeading>Schedule</SectionHeading>
-            <p className="technical">Sample lineup / All times in IST</p>
-            <Link href="/schedule" className="inline-flex min-h-11 items-center gap-2 font-bold hover:underline">Full schedule <ArrowUpRight size={18} aria-hidden /></Link>
-          </div>
-          <Timeline events={featuredEvents} />
-        </Container>
-      </section>
-
       <section id="updates" className="band notices">
         <Container>
           <div className="event-heading">

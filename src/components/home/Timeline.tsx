@@ -8,12 +8,13 @@ import type { PublicEvent } from "@/types/event";
 export function Timeline({ events }: { events: readonly PublicEvent[] }) {
   const [day, setDay] = useState("");
   const days = [...new Set(events.flatMap(event => event.date ? [event.date] : []))];
-  const visible = day ? events.filter(event => event.date === day) : events;
+  const activeDay = days.includes(day) ? day : "";
+  const visible = activeDay ? events.filter(event => event.date === activeDay) : events;
 
   return (
     <>
       {days.length > 1 && (
-        <Select label="Filter by day" value={day} onChange={event => setDay(event.target.value)}>
+        <Select label="Filter by day" value={activeDay} onChange={event => setDay(event.target.value)}>
           <option value="">All days</option>
           {days.map(date => <option key={date}>{date}</option>)}
         </Select>
@@ -21,11 +22,11 @@ export function Timeline({ events }: { events: readonly PublicEvent[] }) {
       <ol className="timeline">
         {visible.map(event => (
           <li key={event.id}>
-            <a href={`#${event.id}`}>
+            <a href={"#" + event.id}>
               <span className="technical">{event.category}</span>
               <h3>{event.title} <ArrowUpRight aria-hidden /></h3>
               <span className="technical">
-                {event.date ?? "Date pending"} / {event.time ? `${event.time} IST` : "Time pending"}
+                {event.scheduleOverride || [event.date, event.time && event.time + " IST"].filter(Boolean).join(" / ") || "Time pending"}
               </span>
             </a>
           </li>

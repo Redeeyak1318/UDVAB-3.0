@@ -227,6 +227,35 @@
   .explore:focus-visible { background: var(--color-accent); color: var(--color-ink); }
   .signup a:focus-visible { background: var(--color-paper); color: var(--color-ink); }
   .foot a:focus-visible, .bulletin a:focus-visible { color: var(--color-accent); }
+  .featured-grid { grid-template-columns: minmax(0, 1fr); }
+  .featured-grid .save-event {
+    position: absolute; top: .75rem; left: .75rem; z-index: 3;
+    display: grid; place-items: center; width: 44px; height: 44px;
+    background: var(--color-paper); cursor: pointer;
+  }
+  .featured-grid .save-event[aria-pressed=true] { background: var(--color-dark); color: var(--color-accent); }
+  .featured-grid .event { isolation: isolate; }
+  .featured-grid .event-status .badge { max-width: 100%; white-space: normal; }
+  .featured-empty {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 1rem;
+    background: var(--color-paper); border: 1px solid var(--color-line);
+    border-left: 4px solid var(--color-accent); padding: clamp(1.25rem, 3vw, 3rem);
+  }
+  .featured-empty p { margin-right: auto; }
+  .featured-empty a { gap: .5rem; }
+  /* Half-column tracks center a partial row without duplicating any cards. */
+  @media (min-width: 48rem) {
+    .featured-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .featured-grid > .event { grid-column: span 2; }
+  }
+  @media (48rem <= width < 64rem) {
+    .featured-grid > .event:last-child:nth-child(odd) { grid-column: 2 / span 2; }
+  }
+  @media (min-width: 64rem) {
+    .featured-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .featured-grid > .event:last-child:nth-child(3n+1) { grid-column: 3 / span 2; }
+    .featured-grid > .event:nth-last-child(2):nth-child(3n+1) { grid-column: 2 / span 2; }
+  }
   .event-art { position: relative; aspect-ratio: 16/9; overflow: hidden; background: var(--color-dark); }
   .event-art img { object-fit: cover; transition: transform .35s; }
   @media (prefers-reduced-motion: no-preference) {

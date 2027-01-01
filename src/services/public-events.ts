@@ -79,11 +79,13 @@ function snapshot(rows: Row[], events: PublicEvent[], now: number) {
   return { events, now, refreshIn };
 }
 
-export async function publicCatalogue() {
+export async function publicCatalogue({ featuredOnly = false } = {}) {
   const db = reader();
   const rows: Row[] = [];
   for (;;) {
-    const { data, count, error } = await db.from("events").select(columns, { count: "exact" })
+    const query = db.from("events").select(columns, { count: "exact" });
+    const selection = featuredOnly ? query.eq("is_featured", true) : query;
+    const { data, count, error } = await selection
       .order("starts_at", { nullsFirst: false }).order("id").range(rows.length, rows.length + 499);
     if (error || !data || count === null) throw new Error("Events unavailable");
     rows.push(...data);
