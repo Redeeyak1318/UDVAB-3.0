@@ -2,8 +2,7 @@ import { registrationLabels } from "@/types/event";
 import { formUrl } from "./registration";
 import { fieldTime, posterLimit, posterTypes, publications, type OrganizerEvent } from "./management";
 
-export function validateEvent(form: FormData, current: OrganizerEvent | null, now: number) {
-  const errors: Record<string, string> = {};
+function readers(form: FormData, current: OrganizerEvent | null, errors: Record<string,string>) {
   function text(key: string, limit = 200) {
     const raw = form.get(key);
     if (raw === null) return "";
@@ -41,6 +40,44 @@ export function validateEvent(form: FormData, current: OrganizerEvent | null, no
     }
     return Number(input);
   }
+  return {text,option,date,number};
+}
+
+export function registrationValues(form: FormData, current: OrganizerEvent | null, releasing: boolean, errors: Record<string,string>) {
+  const {text,option,date,number} = readers(form,current,errors);
+  const participation = option("participation_type", ["Individual", "Team", "Individual or team"]);
+  const team = participation === "Team" || participation === "Individual or team";
+  const min = team ? number("minimum_team_size") : null;
+  const max = team ? number("maximum_team_size") : null;
+  if (min && max && min > max) errors.maximum_team_size = "Maximum must be at least the minimum.";
+  const required = option("registration_required", ["yes", "no"]);
+  const manual = option("registration_status_override", Object.keys(registrationLabels));
+  const opens = date("registration_opens_at"), closes = date("registration_deadline");
+  const raw = text("registration_url", 2048);
+  const url = formUrl(raw);
+  if (raw && !url) errors.registration_url = "Use a Google Forms HTTPS responder link, not an editor link.";
+  if (opens && closes && Date.parse(opens) >= Date.parse(closes)) errors.registration_deadline = "Deadline must follow opening.";
+  if (manual === "open" && required === "no") errors.registration_required = "Enable registration before selecting Registration Open.";
+  if (manual === "open" && !url) errors.registration_url = "An open registration needs a valid Google Form.";
+  if (releasing && required !== "no" && !manual && opens && closes && !url) {
+    errors.registration_url = "Add a valid form for automatic opening or select a non-open override.";
+  }
+  const fee = number("registration_fee", true);
+  const basis = option("fee_basis", ["participant", "team"]);
+  if (releasing && fee && !basis) errors.fee_basis = "Specify how this fee is charged.";
+
+  return {
+    participation_type: participation, minimum_team_size: min, maximum_team_size: max,
+    registration_required: required ? required === "yes" : null,
+    registration_url: url, registration_opens_at: opens, registration_deadline: closes,
+    registration_fee: fee, fee_basis: basis, registration_status_override: manual,
+    registration_instructions: text("registration_instructions", 3000) || null,
+  };
+}
+
+export function validateEvent(form: FormData, current: OrganizerEvent | null, now: number) {
+  const errors: Record<string, string> = {};
+  const {text, option, date} = readers(form,current,errors);
   function entries(key: string) {
     const values = form.getAll(key);
     const rows: string[] = [];
@@ -72,27 +109,7 @@ export function validateEvent(form: FormData, current: OrganizerEvent | null, no
   if (releasing && !ends) errors.ends_at = "Enter the confirmed end time.";
   if (releasing && !venue) errors.venue = "Enter the confirmed venue.";
   if (ends && (!starts || Date.parse(ends) <= Date.parse(starts))) errors.ends_at = "End must follow the start.";
-  const participation = option("participation_type", ["Individual", "Team", "Individual or team"]);
-  const team = participation === "Team" || participation === "Individual or team";
-  const min = team ? number("minimum_team_size") : null;
-  const max = team ? number("maximum_team_size") : null;
-  if (min && max && min > max) errors.maximum_team_size = "Maximum must be at least the minimum.";
-  const required = option("registration_required", ["yes", "no"]);
-  const manual = option("registration_status_override", Object.keys(registrationLabels));
-  const opens = date("registration_opens_at"), closes = date("registration_deadline");
-  const raw = text("registration_url", 2048);
-  const url = formUrl(raw);
-  if (raw && !url) errors.registration_url = "Use a Google Forms HTTPS responder link, not an editor link.";
-  if (opens && closes && Date.parse(opens) >= Date.parse(closes)) errors.registration_deadline = "Deadline must follow opening.";
-  if (manual === "open" && required === "no") errors.registration_required = "Open registration cannot be walk-in.";
-  if (manual === "open" && !url) errors.registration_url = "An open registration needs a valid Google Form.";
-  if (releasing && required !== "no" && !manual && opens && closes && !url) {
-    errors.registration_url = "Add a valid form for automatic opening or select a non-open override.";
-  }
-  const fee = number("registration_fee", true);
-  const basis = option("fee_basis", ["participant", "team"]);
-  if (releasing && fee && !basis) errors.fee_basis = "Specify how this fee is charged.";
-
+  const registration = registrationValues(form,current,releasing,errors);
   const release = status === "scheduled" ? date("published_at")
     : status === "published" ? (current?.publication_status === "published" && current.published_at &&
       Date.parse(current.published_at) <= now ? current.published_at : new Date(now).toISOString()) : null;
@@ -116,13 +133,8 @@ export function validateEvent(form: FormData, current: OrganizerEvent | null, no
     is_featured: form.has("is_featured"), poster_alt: upload || keep ? alt || null : null,
     starts_at: starts, ends_at: ends, venue: venue || null,
     schedule_override: option("schedule_override", ["postponed", "cancelled"]),
-    schedule_changed: form.has("schedule_changed"), participation_type: participation,
-    minimum_team_size: min, maximum_team_size: max, eligibility: text("eligibility", 3000) || null,
+    schedule_changed: form.has("schedule_changed"), ...registration, eligibility: text("eligibility", 3000) || null,
     rules: entries("rules"), prizes: entries("prizes"),
-    registration_required: required ? required === "yes" : null,
-    registration_url: url, registration_opens_at: opens, registration_deadline: closes,
-    registration_fee: fee, fee_basis: basis, registration_status_override: manual,
-    registration_instructions: text("registration_instructions", 3000) || null,
     coordinator_name: text("coordinator_name") || null, coordinator_contact: text("coordinator_contact") || null,
     publication_status: status, published_at: release, expires_at: expiry,
   };

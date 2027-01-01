@@ -2,7 +2,7 @@ import { CalendarClock, CalendarDays, CheckCheck, ClipboardPen, FilePlus2, MailP
   Megaphone, Newspaper, TicketCheck, UserPlus, Users, type LucideIcon } from "lucide-react";
 import { IndustrialStripes } from "@/components/ui";
 import Link from "next/link";
-import { team, updates as updatePath, schedule as schedulePath, events as eventPath } from "./navigation";
+import { team, registrations, updates as updatePath, schedule as schedulePath, events as eventPath } from "./navigation";
 import { categories } from "@/types/announcement";
 import { site } from "@/config/site";
 import type { dashboardOverview, Result } from "@/services/dashboard";
@@ -46,6 +46,7 @@ function QuickActions({ owner }: { owner: boolean }) {
     <h2>Quick actions</h2>
     <div className="desk-quick"><Link href={eventPath + "/new"} prefetch={false}><FilePlus2 size={18} aria-hidden />Create Event</Link>
       <Link href={schedulePath} prefetch={false}><CalendarClock size={18} aria-hidden />Manage Schedule</Link>
+      <Link href={registrations} prefetch={false}><TicketCheck size={18} aria-hidden />Manage Registrations</Link>
       <Link href={updatePath + "/new"} prefetch={false}><Megaphone size={18} aria-hidden />Publish Update</Link>{owner && <Link href={team + "?invite=1"} prefetch={false}><UserPlus size={18} aria-hidden />Invite Admin</Link>}</div>
   </section>;
 }

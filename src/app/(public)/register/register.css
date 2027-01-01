@@ -10,10 +10,9 @@
   .directory button, .entry-empty a { display: flex; align-items: center; gap: .6rem; }
   .directory svg { flex: none; }
   .entry-note { color: var(--color-secondary); font-size: .94rem; }
-  .entry-demo { display: inline-block; margin-top: 1rem; background: var(--color-accent); padding: .5rem .8rem; }
   .directory button, .entry-empty a { justify-content: center; min-height: 44px; cursor: pointer; font-weight: 700; }
   .entry-filters {
-    display: grid; grid-template-columns: auto minmax(12rem,1fr) minmax(10rem,16rem);
+    display: grid; grid-template-columns: auto repeat(3,minmax(0,1fr));
     gap: 1rem; align-items: end; border-top: 2px solid; margin-top: 1.5rem; padding-top: 1rem;
   }
   .entry-filters > *, .entry-row > * { min-width: 0; }
@@ -22,7 +21,7 @@
   .entry-tabs button { padding: .5rem 1rem; min-height: 3rem; border: 1px solid var(--color-line); }
   .entry-tabs [aria-pressed=true] { color: var(--color-paper); background: var(--color-ink); box-shadow: inset 0 -4px var(--color-accent); }
   .entry-tabs button:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
-  .entry-summary { min-height: 3.4rem; justify-content: space-between; }
+  .entry-summary { gap: .5rem; flex-wrap: wrap; min-height: 3.4rem; justify-content: space-between; }
   .entry-summary button:hover, .entry-empty :is(a,button):hover { color: var(--rust); }
   .entry-alert { background: var(--color-ink); color: var(--color-paper); padding-inline: 1rem; border-left: 5px solid var(--color-accent); margin-bottom: 1rem; }
   .entry-alert > div { gap: 1rem; padding-block: .7rem; flex-wrap: wrap; }
@@ -40,7 +39,12 @@
   .entry-row:last-child { border-bottom: 1px solid var(--color-line); }
   .entry-row .technical { color: var(--color-secondary); margin-bottom: .25rem; }
   .entry-name { gap: 1rem; }
-  .entry-name img { flex: none; width: 6rem; aspect-ratio: 16/9; object-fit: cover; }
+  .entry-poster { position: relative; flex: none; width: 6rem; aspect-ratio: 16/9; overflow: hidden; }
+  .entry-poster .technical { font-size: .6rem; color: var(--color-paper); }
+  .entry-poster .text-4xl { font-size: 1rem; }
+  .entry-name > div:last-child { min-width: 0; }
+  .entry-name h2 a:hover { text-decoration: underline; }
+  .directory :is(input,select) { scroll-margin-top: 7rem; }
   .entry-name h2 { font: 700 clamp(1.2rem,1.6vw,1.65rem)/1.15 var(--space-grotesk),sans-serif; text-transform: none; margin-bottom: .25rem; }
   .entry-status { color: var(--color-secondary); }
   .entry-row:is([data-state=open],[data-state=cancelled]) .entry-status { color: var(--rust); }
@@ -58,7 +62,7 @@
   }
   @media (max-width: 64rem) {
     .entry-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
-    .entry-tabs { grid-column: 1/-1; }
+    .entry-tabs, .entry-filters > :last-child { grid-column: 1/-1; }
     .entry-tabs button { flex: 1; }
     .entry-row { grid-template-columns: 1.5fr 1fr 1fr 10rem; }
     .entry-name { grid-column: span 2; }
@@ -76,7 +80,7 @@
     .entry-row > div:nth-child(3) { grid-column: 2; }
     .entry-row > div:nth-child(4), .entry-actions { grid-column: 1/-1; grid-row: auto; }
     .entry-name { gap: .75rem; }
-    .entry-name img { width: 4.5rem; }
+    .entry-poster { width: 4.5rem; }
     .entry-alert > div { gap: .5rem; }
     .entry-alert > div > :is(div,a,span), .entry-alert button { width: 100%; }
     .entry-alert strong { flex: 1; }

@@ -1,4 +1,5 @@
 import "server-only";
+import { formUrl } from "@/lib/events/registration";
 import { origins } from "./managed-updates";
 import { allRows } from "./managed-events";
 import { createClient as publicClient } from "@supabase/supabase-js";
@@ -55,7 +56,8 @@ async function accepting(db: ReturnType<typeof publishedReader>, now: string): P
       const candidates = await db.from("events").select("id,registration_opens_at,registration_deadline,ends_at", { count: "exact" })
         .or("registration_status_override.eq.open,and(registration_status_override.is.null,registration_opens_at.not.is.null,registration_deadline.not.is.null)")
         .or("registration_required.is.null,registration_required.eq.true")
-        .or("schedule_override.is.null,schedule_override.eq.postponed")
+        .is("schedule_override", null)
+        .or("ends_at.is.null,ends_at.gt." + now)
         .or("registration_deadline.is.null,registration_deadline.gt." + now)
         .order("id").range(offset, offset + 99);
       if (candidates.error || candidates.count === null || !candidates.data) return failure(candidates);
@@ -69,7 +71,7 @@ async function accepting(db: ReturnType<typeof publishedReader>, now: string): P
           db.rpc("registration_form", { event_id: id })));
         for (const check of batch) {
           if (check.error) return failure(check);
-          if (typeof check.data === "string" && check.data) total++;
+          if (typeof check.data === "string" && formUrl(check.data)) total++;
         }
       }
       offset += candidates.data.length;

@@ -4,7 +4,7 @@ export const registrationLabels = {
   closed: "Registration Closed",
   full: "Seats Full",
   cancelled: "Cancelled",
-  "not-required": "Walk-in",
+  "not-required": "Registration not required",
   tba: "Registration TBA",
 } as const;
 

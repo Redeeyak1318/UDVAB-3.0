@@ -10,13 +10,14 @@ export const overview = "/manage/dashboard";
 export const profile = overview + "/profile";
 export const team = overview + "/team";
 export const events = overview + "/events";
+export const registrations = overview + "/registrations";
 export const updates = overview + '/updates';
 export const schedule = overview + "/schedule";
 export const navigation: Group[] = [
   { title: "Main", items: [{ label: "Overview", icon: LayoutDashboard, href: overview }] },
   { title: "Content", items: [
     { label: "Events", icon: CalendarDays, href: events }, { label: "Schedule", icon: CalendarClock, href: schedule },
-    { label: "Updates", icon: Megaphone, href: updates }, { label: "Registrations", icon: Ticket },
+    { label: "Updates", icon: Megaphone, href: updates }, { label: "Registrations", icon: Ticket, href: registrations },
     { label: "Media Library", icon: Images },
   ] },
   { title: "Administration", ownerOnly: true, items: [

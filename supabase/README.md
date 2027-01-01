@@ -1,6 +1,6 @@
 # UDVAB database foundation
 
-The management dashboard, public Events, Schedule, Updates and homepage notices use Supabase. See [Updates rollout and verification](manual/updates.md) for current fixture dependencies. SQL never sends email. Use a disposable Supabase project for the first review. Keep the SQL Editor, migration credentials and service keys private.
+The management dashboard, public Events, Schedule, Updates, Registration and homepage notices use Supabase. See [Registration management and verification](manual/registrations.md) for Phase 06A. Installations through 009 require no additional migration or environment settings. SQL never sends email. Use a disposable Supabase project for the first review. Keep the SQL Editor, migration credentials and service keys private.
 
 **Existing installations through 008** — review and apply only migrations/009_schedule_announcement_drafts.sql before enabling Phase 05. Run manual/verification.sql, manual/verify_schedule.sql and manual/verify_updates.sql. Follow [the runtime checklist](manual/updates.md).
 
@@ -27,13 +27,13 @@ Map snake_case to the existing types. starts_at and ends_at map to startDateTime
 
 The database evaluates udvab_private.is_publication_visible at statement time. Both scheduled and published become readable at published_at, inclusive, and disappear at expires_at, exclusive. A null expiry means no expiry. Missing or nonfinite release dates fail closed. Draft and archived rows stay private. A related event must pass the same check. The stored status does not change. No job, database write or administrator action is needed at release.
 
-Frontend integrations must query with anonymous RLS for public pages, detail URLs, search, feeds and media. Staff sessions have additional draft visibility. Do not filter for published alone, or exclude due scheduled rows during mapping. Do not rely on browser time or database change notifications for time boundaries. Refresh open pages within 60 seconds, revalidate on visibility changes and prevent stale cache entries across release or expiry. Public Events uses anonymous reads. See [Phase 03B and 03C configuration and verification](manual/public-events.md) for the remaining mock consumers. Order both feeds by pinned first, then published_at descending and id ascending. Urgency is independent.
+Frontend integrations must query with anonymous RLS for public pages, detail URLs, search, feeds and media. Staff sessions have additional draft visibility. Do not filter for published alone, or exclude due scheduled rows during mapping. Do not rely on browser time or database change notifications for time boundaries. Refresh open pages within 60 seconds, revalidate on visibility changes and prevent stale cache entries across release or expiry. Public Events uses anonymous reads. See [Phase 03B and 03C configuration and verification](manual/public-events.md) for event visibility and protected posters. Order both feeds by pinned first, then published_at descending and id ascending. Urgency is independent.
 
 Call registration_form(event_id) for the current public link. Null means no action. editor_form(event_id) is for authorized editors only. Use canonical lowercase HTTPS hosts and Google responder paths. Confirm ownership and destination of shortened links manually. A URL syntax check cannot establish the redirect target.
 
 - Explicit open requires a validated form and permits a null deadline. Respect a configured opening even with the override. A configured deadline closes the link at that instant.
 - Automatic opening with no override requires both a due opening and a future deadline. A URL alone, a missing opening or an incomplete automatic window never enables a form.
-- Visibility, cancellation, manual restrictions, full capacity, walk-in and completion checks still apply. Migration 008 makes registration_form return NULL for both cancelled and postponed events. For an open-ended registration omit deadline alerts. Update the frontend resolver to match this contract when wiring the database. The current mock resolver still requires a deadline.
+- Visibility, cancellation, manual restrictions, full capacity, walk-in and completion checks still apply. Migration 008 makes registration_form return NULL for both cancelled and postponed events. For an open-ended registration omit deadline alerts. The public registration directory uses the same anonymous event service and eligibility checks as Events. Only the authorized editor reads editor_form. No registration clicks are counted as submissions.
 - The form owner must separately close responses in Google Forms. No participant data belongs here.
 
 ## Media delivery

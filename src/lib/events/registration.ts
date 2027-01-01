@@ -4,7 +4,7 @@ import { isCompleted } from "./schedule";
 
 export type RegistrationInput = Pick<FestivalEvent, "registrationUrl" | "registrationOpensAt" |
   "registrationDeadline" | "registrationRequired" | "registrationStatusOverride" |
-  "registrationDemo" | "scheduleOverride" | "startDateTime" | "endDateTime"> & { formEligible?: boolean };
+  "scheduleOverride" | "startDateTime" | "endDateTime"> & { formEligible?: boolean };
 
 export function formUrl(value: string | null) {
   if (!value || !/^https:\/\/(forms\.gle|docs\.google\.com)\//i.test(value) ||
@@ -25,7 +25,7 @@ function instant(value?: string | null) {
 export function registrationState(event: RegistrationInput, now: number): RegistrationStatus {
   const manual = event.registrationStatusOverride;
   if (event.scheduleOverride === "cancelled" || manual === "cancelled") return "cancelled";
-  if (manual === "closed" || isCompleted(event, now)) return "closed";
+  if (event.scheduleOverride === "postponed" || manual === "closed" || isCompleted(event, now) || instant(event.endDateTime) <= now) return "closed";
   if (manual === "full") return "full";
   if (manual === "not-required" || event.registrationRequired === false) return "not-required";
   const opens = instant(event.registrationOpensAt);
@@ -36,9 +36,7 @@ export function registrationState(event: RegistrationInput, now: number): Regist
   if (opens > now || manual === "coming-soon") return "coming-soon";
   // An anonymous RPC check can authorize manual opening without a deadline.
   if (event.formEligible) return "open";
-  const demo = process.env.NODE_ENV === "development" && event.registrationDemo;
-  if ((!demo && !formUrl(event.registrationUrl)) || !Number.isFinite(closes)) return "tba";
-  return manual === "open" || opens <= now ? "open" : "tba";
+  return "tba";
 }
 
 const dateFormat = new Intl.DateTimeFormat("en-IN", {
@@ -57,4 +55,12 @@ export function feeLabel(event: Pick<FestivalEvent, "registrationFee" | "feeBasi
   if (fee === 0) return "Free";
   return "₹" + fee.toLocaleString("en-IN", { maximumFractionDigits: 2 }) +
     (event.feeBasis ? " / " + event.feeBasis : "");
+}
+
+export function participationLabel(event: Pick<FestivalEvent, "participationType" | "minimumTeamSize" | "maximumTeamSize">) {
+  const { participationType, minimumTeamSize: min, maximumTeamSize: max } = event;
+  if (!participationType) return "Format TBA";
+  if (participationType === "Individual") return participationType;
+  const size = min && max ? min === max ? min : min + "–" + max : min ? min + "+" : max ? "up to " + max : null;
+  return size ? participationType + " · " + size + " per team" : participationType;
 }

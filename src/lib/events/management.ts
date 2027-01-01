@@ -10,6 +10,8 @@ export const eventId = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
 
 export type EventSummary = {
   id: string; title: string; slug: string; category: string; venue: string | null;
+  participation_type: FestivalEvent["participationType"]; minimum_team_size: number | null; maximum_team_size: number | null;
+  registration_fee: number | null; fee_basis: "participant" | "team" | null;
   poster_path: string | null; poster_alt: string | null; is_featured: boolean;
   starts_at: string | null; ends_at: string | null; schedule_override: "postponed" | "cancelled" | null;
   registration_required: boolean | null; registration_status_override: RegistrationStatus | null;
@@ -23,10 +25,7 @@ export function posterSource(event: EventSummary | null) {
 
 export type OrganizerEvent = EventSummary & {
   short_description: string; description: string | null; schedule_changed: boolean;
-  participation_type: FestivalEvent["participationType"];
-  minimum_team_size: number | null; maximum_team_size: number | null;
   eligibility: string | null; rules: string[] | null; prizes: string[] | null;
-  registration_fee: number | null; fee_basis: "participant" | "team" | null;
   registration_instructions: string | null; coordinator_name: string | null; coordinator_contact: string | null;
 };
 

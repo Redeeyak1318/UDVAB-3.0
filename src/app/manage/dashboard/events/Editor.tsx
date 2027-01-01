@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { IndustrialStripes, Select, TextArea, TextInput } from "@/components/ui";
-import { registrationLabels } from "@/types/event";
+import { RegistrationFields } from "@/components/dashboard/RegistrationFields";
 import { DateTimeInput, dateTimeCaption, validateDateTimes } from "@/components/dashboard/DateTimeInput";
 import { fieldTime, posterLimit, posterSource, posterTypes, root, slugify, uniqueSlug, type OrganizerEvent, type Outcome } from "@/lib/events/management";
 import { Poster } from "./Poster";
@@ -50,7 +50,6 @@ export function Editor(props: Props) {
   const [title, setTitle] = useState(event?.title ?? "");
   const [slug, setSlug] = useState(event?.slug ?? "");
   const [custom, setCustom] = useState(!!event);
-  const [format, setFormat] = useState<string>(event?.participation_type ?? "");
   const [poster, setPoster] = useState<string | null>(null);
   const [removed, setRemoved] = useState(false);
   const [fileError, setFileError] = useState("");
@@ -230,13 +229,7 @@ export function Editor(props: Props) {
         </section>
         <section className="desk-panel ops-fields">
           <h2>Participation</h2>
-          <div className="ops-wide"><Select name="participation_type" label="Participation format" value={format} onChange={e => setFormat(e.target.value)}>
-            <option value="">To be announced</option><option>Individual</option><option>Team</option><option>Individual or team</option>
-          </Select>{error("participation_type")}</div>
-          {format && format !== "Individual" && <>
-            {input("minimum_team_size","Minimum team size",event?.minimum_team_size,"number")}
-            {input("maximum_team_size","Maximum team size",event?.maximum_team_size,"number")}
-          </>}
+          <RegistrationFields participation event={event} feedback={feedback} dirty={dirty} />
           {area("eligibility","Eligibility",event?.eligibility)}
         </section>
         <section className="desk-panel ops-fields">
@@ -246,23 +239,7 @@ export function Editor(props: Props) {
         </section>
         <section className="desk-panel ops-fields">
           <h2>Registration</h2>
-          <div><Select label="Registration required" name="registration_required"
-            defaultValue={event?.registration_required == null ? "" : event.registration_required ? "yes" : "no"}>
-            <option value="">Unconfirmed</option><option value="yes">Yes</option><option value="no">No · walk-in</option>
-          </Select>{error("registration_required")}</div>
-          <div><Select label="Registration status" name="registration_status_override" defaultValue={event?.registration_status_override ?? ""}>
-            <option value="">Automatic</option>
-            {Object.entries(registrationLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}
-          </Select>{error("registration_status_override")}</div>
-          <div className="ops-wide">{input("registration_url","Google Forms responder URL",formUrl,"url")}</div>
-          {date("registration_opens_at","Opens · IST",event?.registration_opens_at)}
-          {date("registration_deadline","Deadline · IST",event?.registration_deadline)}
-          <p className="ops-wide ops-help">Automatic opening requires both times and a valid form. For no deadline, select Registration Open. A future opening still applies.</p>
-          {input("registration_fee","Fee in ₹ · 0 for free, blank for TBA",event?.registration_fee,"number")}
-          <div><Select name="fee_basis" label="Fee basis" defaultValue={event?.fee_basis ?? ""}>
-            <option value="">Unconfirmed</option><option value="participant">Per participant</option><option value="team">Per team</option>
-          </Select>{error("fee_basis")}</div>
-          {area("registration_instructions","Registration instructions",event?.registration_instructions)}
+          <RegistrationFields formUrl={formUrl} event={event} feedback={feedback} dirty={dirty} />
         </section>
         <section className="desk-panel ops-fields">
           <h2>Coordinator</h2>

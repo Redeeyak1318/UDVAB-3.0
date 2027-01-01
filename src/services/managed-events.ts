@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import { requireOrganizer } from "@/lib/auth/authorization";
 import { createClient } from "@/lib/supabase/server";
 import { eventId, effectivePublication, nextRegistrationChange, type EventSummary, type OrganizerEvent, type ManagedRow } from "@/lib/events/management";
-import { registrationState } from "@/lib/events/registration";
+import { formUrl, registrationState } from "@/lib/events/registration";
 
 export type EventDB = Awaited<ReturnType<typeof createClient>>;
-const summary = "id,title,slug,category,venue,poster_path,poster_alt,is_featured,starts_at,ends_at,schedule_override,registration_required,registration_status_override,registration_opens_at,registration_deadline,publication_status,published_at,expires_at,updated_at";
-const columns = summary + ",short_description,description,schedule_changed,participation_type,minimum_team_size,maximum_team_size,eligibility,rules,prizes,registration_fee,fee_basis,registration_instructions,coordinator_name,coordinator_contact";
+const summary = "id,title,slug,category,venue,poster_path,poster_alt,is_featured,starts_at,ends_at,schedule_override,registration_required,registration_status_override,registration_opens_at,registration_deadline,participation_type,minimum_team_size,maximum_team_size,registration_fee,fee_basis,publication_status,published_at,expires_at,updated_at";
+const columns = summary + ",short_description,description,schedule_changed,eligibility,rules,prizes,registration_instructions,coordinator_name,coordinator_contact";
 
 export async function allRows<T>(load: (offset: number) => PromiseLike<{
   data: T[] | null; error: unknown; count: number | null;
@@ -66,7 +66,7 @@ async function status(db: EventDB, event: EventSummary, now: number): Promise<Ma
       (!event.registration_status_override && event.registration_opens_at && event.registration_deadline))) {
     const result = await db.rpc("registration_form", { event_id: event.id });
     if (result.error) throw new Error("Could not verify registration availability");
-    if (typeof result.data === "string" && result.data) row.registration = "open";
+    if (typeof result.data === "string" && formUrl(result.data)) row.registration = "open";
   }
   return row;
 }
