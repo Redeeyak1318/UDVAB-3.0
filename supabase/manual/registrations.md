@@ -27,7 +27,9 @@ Use a staging event and an organizer-controlled test form. Do not submit persona
 - [ ] Test dynamic categories, status tabs, search, clear, back/forward, shareable event links, modal Escape and focus return, saving and unsaving across tabs, and withdrawal while a modal is open. Test no public records, no matches, broken poster and temporary catalogue failure with Retry.
 - [ ] Check 360, 390, 768 and 1440 px, keyboard navigation, visible focus, zoom, reduced motion, long titles, large fees and sidebar stability.
 
-## Phase 06B recommendation only
+## Historical Phase 06A recommendation
+
+The [approved registration architecture](../../docs/registration-architecture.md) supersedes this recommendation. Use the [Phase 06B.1 installation guide](registration-foundation.md) for migration 010.
 
 Prefer a server-side Google Forms API reader with the minimum response-read permission and an organizer-approved mapping from event to form and question IDs. An Apps Script submission trigger could provide a signed wake-up signal. Validate sender, timestamp and replay protection and independently fetch the response from the approved form before accepting it. Never trust redirect clicks, browser assertions, arbitrary form IDs or a typed email field.
 

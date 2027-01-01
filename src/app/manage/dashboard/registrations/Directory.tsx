@@ -18,9 +18,10 @@ const pageSize = 10;
 function compareTime(a:string|null,b:string|null) {
   return (a ? Date.parse(a) : Infinity) - (b ? Date.parse(b) : Infinity);
 }
-function Menu({item,busy,act}:{item:ManagedRow;busy:boolean;act:(row:ManagedRow,mode:string,label:string)=>void}) {
+function Menu({item,busy,act,policy}:{policy:boolean;item:ManagedRow;busy:boolean;act:(row:ManagedRow,mode:string,label:string)=>void}) {
   return <RowActions title={item.title}>
     <Link href={registrations+"/"+item.id+"/edit"} prefetch={false}>Edit settings</Link>
+    {policy && <Link href={registrations+"/"+item.id+"/policy"} prefetch={false}>Registration policy</Link>}
     <Link href={events+"/"+item.id+"/preview"} prefetch={false}>Preview event</Link>
     {item.effective==="published" && !item.schedule_override && item.registration_required!==false && item.registration!=="open" &&
       <button disabled={busy} onClick={()=>act(item,"open","Open registration")}>Open now</button>}
@@ -31,8 +32,8 @@ function Menu({item,busy,act}:{item:ManagedRow;busy:boolean;act:(row:ManagedRow,
   </RowActions>;
 }
 
-type Props = {items:ManagedRow[];now:number;next:number|null;saved:boolean};
-export function Directory({items,now,next,saved}:Props) {
+type Props = {policies:string[]|null;items:ManagedRow[];now:number;next:number|null;saved:boolean};
+export function Directory({items,now,next,saved,policies}:Props) {
   const router = useRouter();
   const [filters,setFilters] = useState(defaults);
   const [page,setPage] = useState(1);
@@ -75,6 +76,7 @@ export function Directory({items,now,next,saved}:Props) {
     <PublicationRefresh at={next} serverNow={now}/>
     <header className="ops-bar"><h1>Registrations <IndustrialStripes /></h1>
       <button disabled={busy} onClick={()=>start(()=>router.refresh())}>Refresh</button></header>
+    {policies===null && <p className="ops-note" role="alert">Policy access unavailable. Registration settings are still available.</p>}
     <dl className="ops-counts">{metrics.map(([label,count])=><div key={label}><dt>{label}</dt><dd>{count}</dd></div>)}</dl>
     <p className="ops-help">Counts cover public events only. Closed includes full and cancelled events. The directory includes private events for setup. All times are in IST.</p>
     <section className="desk-panel" aria-label="Registration settings by event" aria-busy={busy}>
@@ -103,7 +105,7 @@ export function Directory({items,now,next,saved}:Props) {
           <div><span className="desk-tag technical">Event · {publicationLabels[item.effective]}</span>
             <p>{registrationLabels[item.registration]}</p>
             <small>{item.schedule_override || (item.registration_status_override ? "Manual" : "Automatic")}</small></div>
-          <Menu item={item} busy={busy} act={act}/>
+          <Menu policy={policies?.includes(item.id) ?? false} item={item} busy={busy} act={act}/>
         </article>)}
       {pages>1 && <nav className="ops-bar" aria-label="Registration pages">
         <button disabled={current===1} onClick={()=>setPage(current-1)}>Previous</button>

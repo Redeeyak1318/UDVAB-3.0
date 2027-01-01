@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Copy, Crown, Mail, MailPlus, RefreshCw, ShieldCheck, UserMinus, Users, X } from "lucide-react";
 import { Avatar } from "@/components/dashboard/Avatar";
@@ -136,6 +137,7 @@ export function Team({ data, invite }: { data: TeamData; invite: boolean }) {
         <MailPlus size={18} aria-hidden />Invite Admin
       </button>
     </div>
+    <Link className="inline-flex min-h-11 items-center underline" href="/manage/dashboard/team/permissions" prefetch={false}>Registration permissions →</Link>
     <p>Manage organizer access. Invitations require acceptance by the invited Google account.</p>
     <dl className="desk-metrics">{metrics.map(({ label, value, Icon }) =>
       <div key={label}><dt><Icon size={19} aria-hidden />{label}</dt><dd>{value}</dd></div>)}</dl>

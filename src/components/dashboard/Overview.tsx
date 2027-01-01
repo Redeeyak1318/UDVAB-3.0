@@ -27,6 +27,8 @@ function Metrics({ items }: { items: Metric[] }) {
 }
 
 const actions = new Map<string, string>([
+  ["registration_permissions.update","Registration permissions updated"],
+  ["registration_settings.update","Registration policy updated"],
   ["admin_members.bootstrap", "Initial owner assigned"], ["admin_members.insert", "Administrator added"],
   ["admin_members.role_change", "Organizer role changed"], ["admin_members.revoke", "Administrator access revoked"],
   ["admin_members.restore", "Administrator access restored"], ["admin_invitations.invite", "Administrator invited"],

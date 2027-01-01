@@ -2,7 +2,7 @@
 begin transaction read only;
 
 -- One row per expectation plus an overall structural result. A missing object
--- fails its check. Run after 001–009. No policies or RPCs are exercised here.
+-- fails its check. Run after 001–010. No policies or RPCs are exercised here.
 with
 app(name) as (values ('events'),('schedule_activities'),('announcements'),('admin_members'),
   ('admin_invitations'),('site_settings'),('audit_logs'),('ownership_transfers')),
@@ -21,6 +21,7 @@ required_triggers(tbl,trig,fn,mask) as (
   select name,'stamp',case when name='schedule_activities' then 'stamp_activity' else 'stamp' end,23 from app where name <> 'audit_logs'
   union all select name,'audit_change','record_change',29 from app where name <> 'audit_logs'
   union all select name,'schedule_notice','prepare_schedule_notice',17 from app where name in ('events','schedule_activities')
+  union all select 'admin_members','registration_term','reset_registration_access',21
   union all select 'admin_members','preserve_owner','require_owner',29
   union all select 'admin_members','revoke_pending_offers','cancel_stale_offers',17
 ),
@@ -30,6 +31,14 @@ management(sig) as (values ('invite_admin(text)'),('accept_invitation(uuid)'),
 -- Expected effective EXECUTE for anon, authenticated, then SECURITY DEFINER.
 routines(sig,visitor,signed_in,definer) as (
   values ('public.registration_form(uuid)',true,true,true),
+    ('udvab_private.reset_registration_access()',false,false,true),
+    ('udvab_private.registration_allowed(text,uuid)',false,false,false),
+    ('udvab_private.policy_matches(udvab_private.registration_settings,public.events)',false,false,false),
+    ('public.registration_access(uuid)',false,true,true),
+    ('public.save_registration_access(uuid,uuid,text[],text[],uuid[])',false,true,true),
+    ('public.registration_policy_events()',false,true,true),
+    ('public.registration_policy(uuid)',false,true,true),
+    ('public.save_registration_policy(uuid,timestamptz,uuid,jsonb)',false,true,true),
     ('public.update_origins()',false,true,true),
     ('udvab_private.prepare_schedule_notice()',false,false,true),
     ('udvab_private.schedule_range(timestamptz,timestamptz)',false,false,false),
@@ -87,6 +96,14 @@ rights as (
   cross join (values ('SELECT'),('INSERT'),('UPDATE')) ops(op)
 ),
 checks(label,expected,actual) as (
+  select 'Private foundation '||x.tbl,'true',coalesce((c.relrowsecurity and
+    not exists (select from pg_policy p where p.polrelid=c.oid) and
+    not exists (select from (values ('anon'),('authenticated')) r(who)
+      where has_table_privilege(r.who::name,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+      or has_any_column_privilege(r.who::name,c.oid,'SELECT,INSERT,UPDATE,REFERENCES'))),false)::text
+  from (values ('registration_settings'),('registration_permissions'),('registration_assignments'),('registration_forms'),('registration_fields'),('registrations'),('registration_members'),('registration_history'),('registration_sync_runs')) x(tbl) left join pg_class c on
+    c.relnamespace='udvab_private'::regnamespace and c.relname=x.tbl and c.relkind='r'
+  union all
   select 'Table public.'||name,'present, RLS on',
     case when rel is null then 'missing' when rls then 'present, RLS on' else 'RLS off' end from relations
   union all
@@ -233,7 +250,8 @@ select p.oid::regprocedure as routine, pg_get_userbyid(p.proowner) as owner_role
   has_function_privilege('authenticated',p.oid,'EXECUTE') as authenticated_execute
 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
 where n.nspname='udvab_private' or (n.nspname='public' and p.proname in
- ('registration_form','editor_form','invite_admin','accept_invitation','revoke_invitation',
+ ('registration_policy_events','registration_policy','save_registration_policy','registration_access',
+  'save_registration_access','registration_form','editor_form','invite_admin','accept_invitation','revoke_invitation',
   'set_admin_active','initiate_transfer','accept_transfer','cancel_transfer',
   'team_directory','my_admin_invitation','reinvite_admin','claim_invitation_email'))
 order by 1;
