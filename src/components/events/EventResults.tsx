@@ -1,7 +1,7 @@
 import { Component, createRef, type ReactNode } from "react";
 import type { EventView } from "./useSavedEvents";
 
-type Props = { view: EventView; order: string; children: ReactNode };
+type Props = { view: EventView; order: string; children: ReactNode; fallback: boolean; publicIds: ReadonlySet<string> };
 type Snapshot = { cards: Map<string, { node: HTMLElement; rect: DOMRect }>; height: number };
 
 // Capture the current on-screen positions before React removes or reorders
@@ -56,7 +56,7 @@ export class EventResults extends Component<Props, object, Snapshot | null> {
       }
     }
     for (const { node, rect } of snapshot.cards.values()) {
-      if (rect.bottom < 0 || rect.top > window.innerHeight) continue;
+      if (!this.props.publicIds.has(node.id) || rect.bottom < 0 || rect.top > window.innerHeight) continue;
       // Use the detached, inert card for its last frame only.
       node.removeAttribute("id");
       node.inert = true;
@@ -81,7 +81,8 @@ export class EventResults extends Component<Props, object, Snapshot | null> {
     return (
       <div className="result-stage">
         <div className="event-results departing" aria-hidden="true" inert ref={this.layer} data-view={this.props.view} />
-        <section aria-label="Event results" ref={this.grid} className="event-results" data-view={this.props.view}>
+        <section aria-label={this.props.fallback ? undefined : "Event results"}
+          aria-labelledby={this.props.fallback ? "saved-heading" : undefined} ref={this.grid} className="event-results" data-view={this.props.view}>
           {this.props.children}
         </section>
       </div>

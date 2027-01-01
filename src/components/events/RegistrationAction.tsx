@@ -9,6 +9,10 @@ import { eventNow, useEventClock } from "./useEventClock";
 export function RegistrationAction({ event, now }: { event: PublicEvent; now: number }) {
   const [demo, setDemo] = useState(false);
   if (registrationState(event, now) !== "open") return null;
+  if (event.managed) return <a className="button form-action" target="_blank" rel="noopener noreferrer"
+    href={"/api/events/" + event.id + "/register"}>
+    Register Now <ExternalLink size={17} aria-hidden /><span className="sr-only"> for {event.title} on Google Forms in a new tab</span>
+  </a>;
   if (process.env.NODE_ENV === "development" && event.registrationDemo) {
     return <div>
       <button type="button" className="button form-action" onClick={() => setDemo(true)}>Register Now · Demo</button>

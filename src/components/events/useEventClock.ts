@@ -9,6 +9,10 @@ export function eventNow(event: PublicEvent) {
   return anchor === undefined ? event.serverNow : Math.floor(anchor + performance.now());
 }
 
+export function isExpired(event: PublicEvent, now: number) {
+  return event.expiresAt != null && !(Date.parse(event.expiresAt) > now);
+}
+
 // One clock for the whole catalogue. Wake at an event boundary or IST midnight.
 export function useEventClock(events: readonly PublicEvent[], initialNow: number, alerts = false) {
   const [now, setNow] = useState(initialNow);
@@ -18,7 +22,7 @@ export function useEventClock(events: readonly PublicEvent[], initialNow: number
       if (!anchors.has(event)) anchors.set(event, event.serverNow - elapsed);
     }
     const instants = events.flatMap(event => [
-      event.startDateTime, event.endDateTime, event.registrationOpensAt, event.registrationDeadline,
+      event.startDateTime, event.endDateTime, event.registrationOpensAt, event.registrationDeadline, event.expiresAt,
     ]).map(value => Date.parse(value ?? "")).filter(Number.isFinite);
     if (!instants.length) return;
     let timer: number;
@@ -51,5 +55,5 @@ export function useEventClock(events: readonly PublicEvent[], initialNow: number
       window.removeEventListener("pageshow", refresh);
     };
   }, [events, alerts]);
-  return now;
+  return Math.max(now, initialNow, events[0]?.serverNow ?? initialNow);
 }

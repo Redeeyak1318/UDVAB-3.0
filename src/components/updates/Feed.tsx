@@ -6,6 +6,7 @@ import { IndustrialStripes } from "@/components/ui";
 import { useCatalogueFilters } from "@/components/events/useCatalogueFilters";
 import { categories, type PublicNotice } from "@/types/announcement";
 import { Notice } from "./Notice";
+import Link from "next/link";
 
 const tabs = [["", "All Updates"], ...Object.entries(categories)];
 const pageSize = 4;
@@ -56,7 +57,7 @@ export function Feed({ items, initial }: { items: PublicNotice[]; initial: strin
       <Megaphone size={36} aria-hidden />
       <h2>{items.length ? "No matching updates" : "No updates yet"}</h2>
       <p>{items.length ? "Try a different keyword or clear the filters." : "The organizers will post festival news here. Explore the event lineup in the meantime."}</p>
-      {!items.length && <a href="/events">Explore events →</a>}
+      {!items.length && <Link href="/events">Explore events →</Link>}
     </section>}
   </>;
 }

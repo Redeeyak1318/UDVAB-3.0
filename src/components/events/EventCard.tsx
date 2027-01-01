@@ -1,3 +1,5 @@
+import { feeLabel } from "@/lib/events/registration";
+import { PublicPoster } from "./PublicPoster";
 import Image from "next/image";
 import { Bookmark, CalendarDays, Clock, MapPin, Users } from "lucide-react";
 import { EventDetailsTrigger } from "./EventDetails";
@@ -48,9 +50,9 @@ export function EventCard({ event, discovery }: { event: PublicEvent; discovery?
         </button>
       )}
       {status && <span className="poster-status technical"
-        data-state={status.completed ? "completed" : status.registrationStatus}>{status.label}</span>}
+        data-state={status.completed ? "completed" : status.registrationStatus}>{event.managed && status.registrationStatus === "not-required" ? "Registration not required" : status.label}</span>}
       <div className="event-art">
-        {event.posterUrl ? (
+        {event.managed ? <PublicPoster event={event} /> : event.posterUrl ? (
           <Image
             src={event.posterUrl}
             alt=""
@@ -65,13 +67,14 @@ export function EventCard({ event, discovery }: { event: PublicEvent; discovery?
       </div>
       <div className="event-body flex flex-1 flex-col wrap-anywhere">
         <p className="technical event-category">
-          {event.category}{event.isSample && <> <span>/</span> Sample event</>}
+          {event.category}{event.isFeatured && " / Featured"}{event.isSample && <> <span>/</span> Sample event</>}
         </p>
         <Heading>{event.title}</Heading>
         {status ? (
           <>
             <p className="event-excerpt">{event.shortDescription}</p>
             <EventInformation event={event} />
+            {event.registrationFee != null && <p className="technical">{feeLabel(event)}</p>}
             {status.closing && <p className="closing"><Clock size={16} aria-hidden />{status.closing}</p>}
           </>
         ) : (

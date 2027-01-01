@@ -4,7 +4,7 @@ import { isCompleted } from "./schedule";
 
 export type RegistrationInput = Pick<FestivalEvent, "registrationUrl" | "registrationOpensAt" |
   "registrationDeadline" | "registrationRequired" | "registrationStatusOverride" |
-  "registrationDemo" | "scheduleOverride" | "startDateTime" | "endDateTime">;
+  "registrationDemo" | "scheduleOverride" | "startDateTime" | "endDateTime"> & { formEligible?: boolean };
 
 export function formUrl(value: string | null) {
   if (!value || !/^https:\/\/(forms\.gle|docs\.google\.com)\//i.test(value) ||
@@ -34,6 +34,8 @@ export function registrationState(event: RegistrationInput, now: number): Regist
   if (manual === "tba" || (event.registrationOpensAt != null && !Number.isFinite(opens)) ||
       (event.registrationDeadline != null && !Number.isFinite(closes)) || opens >= closes) return "tba";
   if (opens > now || manual === "coming-soon") return "coming-soon";
+  // An anonymous RPC check can authorize manual opening without a deadline.
+  if (event.formEligible) return "open";
   const demo = process.env.NODE_ENV === "development" && event.registrationDemo;
   if ((!demo && !formUrl(event.registrationUrl)) || !Number.isFinite(closes)) return "tba";
   return manual === "open" || opens <= now ? "open" : "tba";

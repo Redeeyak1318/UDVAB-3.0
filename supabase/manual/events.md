@@ -1,6 +1,6 @@
 # Phase 03 event management checks
 
-Use a disposable development project with migrations 001–007 and test accounts. Keep the event-posters bucket private with the existing 5 MiB limit and JPEG, PNG and WebP allowlist. Use test artwork and an approved test Google Form. Public pages still use their existing data.
+Use a disposable development project with migrations 001–007 and test accounts. Keep the event-posters bucket private with the existing 5 MiB limit and JPEG, PNG and WebP allowlist. Use test artwork and an approved test Google Form. For the connected public Events pages, also follow [the public checks](public-events.md).
 
 ## Access
 

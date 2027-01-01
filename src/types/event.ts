@@ -58,6 +58,11 @@ export type PublicEvent = Pick<FestivalEvent,
   "scheduleOverride" | "scheduleChanged"
 > & {
   serverNow: number;
+  managed?: boolean;
+  expiresAt?: string | null;
+  formEligible?: boolean;
+  posterAlt?: string | null;
+  isFeatured?: boolean;
   registrationStatus: RegistrationStatus;
   date: string | null;
   time: string | null;

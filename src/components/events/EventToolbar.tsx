@@ -30,6 +30,22 @@ type ToolbarProps = {
   clear: () => void;
 };
 
+// Only correct a covered focus target or a partially obscured field after an interaction.
+function revealCatalogueField(control: HTMLElement, checkLabels = false) {
+  const header = control.closest("#catalogue")?.querySelector(".topbar");
+  if (!header) return;
+  const edge = header.getBoundingClientRect().bottom;
+  const fields = checkLabels
+    ? control.querySelectorAll(".field")
+    : [control.closest(".field") ?? control];
+  for (const field of fields) {
+    const { top, bottom } = field.getBoundingClientRect();
+    if (top >= edge || (checkLabels && bottom <= edge)) continue;
+    window.scrollBy({ top: top - edge - 12, behavior: "instant" });
+    break;
+  }
+}
+
 export function EventToolbar({
   items, query, category, registration, sort, savedOnly, savedCount, resultCount,
   view, setView, change, finishSearch, clear,
@@ -42,10 +58,15 @@ export function EventToolbar({
     else categories.set(key, { label: item.category, count: 1 });
   }
   categories.delete("");
+  const total = savedOnly ? savedCount : items.length;
   const filtered = !!(query || category || registration || savedOnly || sort !== "default");
 
   return (
-    <div className="catalogue-toolbar">
+    <div className="catalogue-toolbar" onFocusCapture={e => revealCatalogueField(e.target)}
+      onChangeCapture={e => revealCatalogueField(e.currentTarget, true)}
+      onClick={e => {
+        if (e.target instanceof Element && e.target.closest("button")) revealCatalogueField(e.currentTarget, true);
+      }}>
       <div className="discovery-controls">
         <div className="catalogue-search" role="search">
           <Search size={20} aria-hidden />
@@ -64,7 +85,7 @@ export function EventToolbar({
           onChange={event => change("registration", event.target.value)}>
           <option value="">All statuses</option>
           {Object.entries(registrationLabels).map(([value, label]) =>
-            <option key={value} value={value}>{label}</option>
+            <option key={value} value={value}>{value === "not-required" ? "Registration not required" : label}</option>
           )}
           {registration && !Object.hasOwn(registrationLabels, registration) &&
             <option value={registration}>Unknown status</option>}
@@ -102,7 +123,7 @@ export function EventToolbar({
         </button>
         <div className="catalogue-count">
           <p role="status" aria-atomic="true" className="technical">
-            {resultCount} of {items.length} {items.length === 1 ? "event" : "events"}
+            {resultCount} of {total} {savedOnly ? "saved " : ""}{total === 1 ? "event" : "events"}
           </p>
           {filtered && <button type="button" onClick={clear}>
             <RotateCcw size={15} aria-hidden />Clear filters
