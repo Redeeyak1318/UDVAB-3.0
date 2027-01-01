@@ -23,7 +23,7 @@ export function Feed({ items, initial }: { items: PublicNotice[]; initial: strin
     return words.every(word => text.includes(word));
   });
   const results = found.filter(item => matches(item, active));
-  const lead = results.find(item => item.isPinned && item.isUrgent) ?? results[0];
+  const lead = results[0];
 
   return <>
     <header className="news-head">
@@ -55,7 +55,7 @@ export function Feed({ items, initial }: { items: PublicNotice[]; initial: strin
       <More key={JSON.stringify([query, active])} items={results.filter(item => item !== lead)} />
     </> : <section className="news-empty">
       <Megaphone size={36} aria-hidden />
-      <h2>{items.length ? "No matching updates" : "No updates yet"}</h2>
+      <h2>{items.length ? active && !query.trim() ? "No updates in this category" : "No matching updates" : "No updates yet"}</h2>
       <p>{items.length ? "Try a different keyword or clear the filters." : "The organizers will post festival news here. Explore the event lineup in the meantime."}</p>
       {!items.length && <Link href="/events">Explore events →</Link>}
     </section>}

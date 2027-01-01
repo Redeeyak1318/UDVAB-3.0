@@ -5,11 +5,11 @@ import { organizerAccess } from "@/lib/auth/authorization";
 import { posterLimit, posterTypes } from "@/lib/events/management";
 import type { EventDB } from "./managed-events";
 
-const bucket = "event-posters";
+
 const managedKey = /^managed\/[a-f0-9-]{36}\.webp$/;
 export class PosterError extends Error {}
 
-export async function downloadPoster(db: EventDB, path: string) {
+export async function downloadPoster(db: EventDB, path: string, bucket: 'event-posters' | 'announcement-images' = 'event-posters') {
   const { data, error } = await db.storage.from(bucket).download(path);
   if (error || !data || !posterTypes.includes(data.type) || data.size > posterLimit) {
     throw new PosterError("Unable to read the saved poster.");
@@ -40,7 +40,7 @@ async function encode(file: Blob) {
   }
 }
 
-export async function uploadPoster(db: EventDB, file: Blob) {
+export async function uploadPoster(db: EventDB, file: Blob, bucket: 'event-posters' | 'announcement-images' = 'event-posters') {
   const body = await encode(file);
   const path = "managed/" + randomUUID() + ".webp";
   const { error } = await db.storage.from(bucket).upload(path, body, { contentType: "image/webp", upsert: false });
@@ -50,10 +50,10 @@ export async function uploadPoster(db: EventDB, file: Blob) {
 
 // Only remove objects created by this editor. Never infer that a failed query
 // means zero references. Copies always receive independent immutable keys.
-export async function retirePoster(db: EventDB, path: string) {
+export async function retirePoster(db: EventDB, path: string, bucket: 'event-posters' | 'announcement-images' = 'event-posters') {
   try {
     if (!managedKey.test(path) || (await organizerAccess()).state !== "authorized") return false;
-    const { count, error } = await db.from("events").select("id", { head: true, count: "exact" }).eq("poster_path", path);
+    const { count, error } = await db.from(bucket === "event-posters" ? "events" : "announcements").select("id", { head: true, count: "exact" }).eq(bucket === "event-posters" ? "poster_path" : "image_path", path);
     if (error || count === null) return false;
     if (count > 0) return true;
     return !(await db.storage.from(bucket).remove([path])).error;

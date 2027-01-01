@@ -22,9 +22,9 @@ export default async function Home() {
       <Navigation />
       <main>
         <div className="hero-track"><Hero /></div>
-        <Announcement notice={notices[0]} />
-        <FeaturedEvents snapshot={featured} />
-        <FestivalInfo notices={notices} />
+        <Announcement notice={notices?.items[0]} failed={!notices} />
+        <FeaturedEvents snapshot={featured} noticeInterval={notices?.refreshIn} />
+        <FestivalInfo notices={notices?.items ?? []} failed={!notices} />
       </main>
       <Footer />
       <HomeMotion />

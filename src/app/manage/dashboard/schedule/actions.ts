@@ -1,5 +1,6 @@
 "use server";
 
+import { reviewDraft } from "@/services/managed-updates";
 import { revalidatePath } from "next/cache";
 import { requireOrganizer } from "@/lib/auth/authorization";
 import { createClient } from "@/lib/supabase/server";
@@ -96,13 +97,14 @@ export async function saveSchedule(source: string, id: string | null, version: s
     const write = current && !duplicate
       ? db.from(table).update(payload).eq("id",current.id).eq("updated_at",current.updated_at)
       : db.from("schedule_activities").insert(payload);
-    const { data, error } = await write.select("id").maybeSingle();
+    const { data, error } = await write.select("id,updated_at").maybeSingle<{id:string;updated_at:string}>();
     if (error) return { message: "Could not save the schedule. Check your permissions and input." };
     if (!data) return { message: conflict };
     revalidatePath("/manage/dashboard","layout");
     revalidatePath("/schedule");
     revalidatePath("/");
-    return { saved: true, message: duplicate ? "Activity duplicated as a draft." : "Schedule saved." };
+    const review=current && !duplicate ? await reviewDraft(db,data.id,data.updated_at) : undefined;
+    return { saved: true, review, message: review ? "Schedule updated. An announcement draft is ready for review." : duplicate ? "Activity duplicated as a draft." : "Schedule saved." };
   } catch {
     return { message: "Save not confirmed. Check your connection and refresh before retrying." };
   }

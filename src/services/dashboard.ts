@@ -1,4 +1,6 @@
 import "server-only";
+import { origins } from "./managed-updates";
+import { allRows } from "./managed-events";
 import { createClient as publicClient } from "@supabase/supabase-js";
 import { requireOrganizer } from "@/lib/auth/authorization";
 import { canAdminister } from "@/lib/auth/organizer";
@@ -96,7 +98,21 @@ async function administration(db: Awaited<ReturnType<typeof createClient>>, now:
 }
 
 type Upcoming = { title: string; starts_at: string; venue: string | null };
-type Update = { title: string; category: string; publication_status: string; updated_at: string };
+type Update = Pick<EventSummary,"id"|"title"|"category"|"publication_status"|"updated_at"|"published_at"|"expires_at">;
+async function recentUpdates(db: Awaited<ReturnType<typeof createClient>>, now:string) {
+  try {
+    const [rows,history]=await Promise.all([
+      allRows<Update>(offset=>db.from("announcements").select("id,title,category,publication_status,updated_at,published_at,expires_at",{count:"exact"})
+        .order("updated_at",{ascending:false}).order("id").range(offset,offset+499)),origins(db)
+    ]);
+    const states=rows.map(row=>({...row,...effectivePublication(row,Date.parse(now))}));
+    return {
+      automatic:{value:states.filter(row=>row.effective==="draft" && history.get(row.id)?.automatic).length,error:null},
+      updates:{value:states.slice(0,5).map(row=>({...row,publication_status:row.effective})),error:null},
+      next:states.reduce((n,row)=>Math.min(n,row.nextChange ?? Infinity),Infinity)
+    };
+  } catch {return {automatic:failure(),updates:failure(),next:Infinity};}
+}
 
 async function nextEvents(db: ReturnType<typeof publishedReader>, now: string): Promise<{
   upcoming: Result<number>; events: Result<Upcoming[]>;
@@ -138,19 +154,18 @@ export async function dashboardOverview() {
   const db = await createClient();
   const published = publishedReader();
   const now = new Date().toISOString();
-  const [total, live, drafts, open, announcements, schedule, updates, admin, publicationChange] = await Promise.all([
+  const [total, live, drafts, open, announcements, schedule, news, admin, publicationChange] = await Promise.all([
     count(db.from("events").select("id", exact)),
     count(published.from("events").select("id", exact)),
     count(db.from("events").select("id", exact).eq("publication_status", "draft")),
     accepting(published, now),
     count(published.from("announcements").select("id", exact)),
     nextEvents(published, now),
-    rows<Update>(db.from("announcements").select("title,category,publication_status,updated_at")
-      .order("updated_at", { ascending: false }).order("id").limit(5)),
+    recentUpdates(db,now),
     administration(db, now),
     nextPublicationChange(db, now),
   ]);
-  const nextChange = Math.min(publicationChange ?? Infinity, open.nextChange ?? Infinity);
-  return { now, total, live, drafts, open, announcements, ...schedule, updates, admin,
+  const nextChange = Math.min(news.next, publicationChange ?? Infinity, open.nextChange ?? Infinity);
+  return { now, total, live, drafts, open, announcements, ...schedule, updates:news.updates, automatic:news.automatic, admin,
     nextChange: Number.isFinite(nextChange) ? nextChange : null };
 }

@@ -1,51 +1,49 @@
 import "server-only";
 import { cache } from "react";
-import type { Announcement, PublicNotice } from "@/types/announcement";
-import { getEventCatalogue } from "./events";
+import type { PublicNotice } from "@/types/announcement";
+import { safeLink, type UpdateRow } from "@/lib/updates";
+import { publicReader } from "./public-events";
 
-function approvedLink(value: string | null) {
-  if (!value || !URL.canParse(value)) return null;
-  const url = new URL(value);
-  return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
-}
+type VisibleRow = Omit<UpdateRow,"publication_status"> & {
+  event: {title:string;slug:string;expires_at:string|null} | null;
+};
 
-function publish(records: readonly Announcement[], now: number, sample: boolean,
-  events: Awaited<ReturnType<typeof getEventCatalogue>>["events"]) {
-  const notices: PublicNotice[] = [];
-  for (const { publicationStatus, ...item } of records) {
-    if (publicationStatus !== "published" || !item.publishedAt ||
-        !(Date.parse(item.publishedAt) <= now) ||
-        (item.expiresAt !== null && !(Date.parse(item.expiresAt) > now)) ||
-        !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug)) continue;
-    const event = events.find(e => e.id === item.relatedEventId);
-    if (item.category === "results" && !event) continue;
-    notices.push({
-      ...item, publishedAt: item.publishedAt, sample,
-      updatedAt: item.updatedAt && Date.parse(item.updatedAt) <= now &&
-        Date.parse(item.updatedAt) > Date.parse(item.publishedAt) ? item.updatedAt : null,
-      isUrgent: item.isUrgent || item.category === "urgent",
-      externalUrl: approvedLink(item.externalUrl),
-      event: event ? { title: event.title } : null,
-    });
+export const publicNotices = cache(async (home=false) => {
+  const db = publicReader();
+  const items: PublicNotice[] = [];
+  const now = Date.now();
+  let next = now + 55000;
+  const seen = new Set<string>();
+  for (let offset=0;;) {
+    const {data,error,count} = await db.from("announcements")
+      .select("id,title,slug,category,excerpt,content,image_path,image_alt,related_event_id,external_url,is_pinned,is_urgent,published_at,expires_at,updated_at,event:events(title,slug,expires_at)",home ? {} : {count:"exact"})
+      .order("is_pinned",{ascending:false}).order("published_at",{ascending:false}).order("id")
+      .range(offset,offset+(home?2:499)).overrideTypes<VisibleRow[], {merge:false}>();
+    if (error || !data) throw Error("Updates unavailable");
+    for (const row of data) {
+      if (seen.has(row.id) || !row.published_at || (row.related_event_id && !row.event)) continue;
+      seen.add(row.id);
+      for (const expiry of [row.expires_at,row.event?.expires_at]) {
+        if (expiry && Date.parse(expiry)>now) next=Math.min(next,Date.parse(expiry)+100);
+      }
+      items.push({
+        id:row.id,title:row.title,slug:row.slug,category:row.category,excerpt:row.excerpt,content:row.content,
+        imageUrl:row.image_path ? "/api/updates/"+row.id+"/image?v="+encodeURIComponent(row.updated_at) : null,
+        imageAlt:row.image_alt,relatedEventId:row.related_event_id,
+        externalUrl:row.category==="registrations" ? null : safeLink(row.external_url),
+        isPinned:row.is_pinned,isUrgent:row.is_urgent || row.category==="urgent",publishedAt:row.published_at,expiresAt:row.expires_at,
+        updatedAt:Date.parse(row.updated_at)>Date.parse(row.published_at)+1000 ? row.updated_at : null,
+        event:row.event ? {title:row.event.title,slug:row.event.slug} : null
+      });
+    }
+    if (home) break;
+    offset+=data.length;
+    if (offset===count) break;
+    if (count===null || !data.length || offset>count) throw Error("Updates changed during loading");
   }
-  return notices.sort((a, b) => Number(b.isPinned) - Number(a.isPinned) ||
-    Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
-}
-
-async function readAnnouncements(): Promise<readonly Announcement[]> {
-  if (process.env.NODE_ENV === "development") return (await import("@/mocks/announcements")).samples;
-  return [];
-}
-
-export const publicNotices = cache(async (): Promise<PublicNotice[]> => {
-  const records = await readAnnouncements();
-  if (!records.length) return [];
-  const { events, now } = await getEventCatalogue();
-  return publish(records, now, process.env.NODE_ENV === "development", events);
+  return {items,now,refreshIn:next-now};
 });
 
-export async function homeNotices() {
-  const items = await publicNotices();
-  const lead = items.find(item => item.isPinned && item.isUrgent) ?? items[0];
-  return lead ? [lead, ...items.filter(item => item !== lead).slice(0, 2)] : [];
+export function homeNotices() {
+  return publicNotices(true).catch(()=>null);
 }

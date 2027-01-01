@@ -14,7 +14,7 @@ For canonical and Open Graph URLs configure NEXT_PUBLIC_SITE_URL or, if unset, A
 - The public poster endpoint takes an event UUID. Its version query only updates image identity after edits. Every request resolves the current path. Images bypass the Next image cache and use private, no-store responses. Already downloaded images and previously opened forms cannot be recalled.
 - Visible tabs refresh about every 55 seconds, sooner at known expiry, registration and completion boundaries. Hidden tabs recheck on return. Future releases are discovered through the next anonymous refresh. No unreleased events are serialized.
 - The homepage reads public events once, filters featured cards and combines the event timeline with anonymous standalone activities. A single refresh also updates the announcement strip. See [Phase 04](schedule.md). There are no event-derived homepage statistics.
-- Remaining event fixtures are used by /register, related events on /updates/[slug] and development sample announcements, including the sample notices displayed on Home. Keep src/services/events.ts, src/mocks/events.ts and the registration preview fixture for these modules. The schedule preview fixture is disconnected. The registration notice from src/mocks/home.ts is static explanatory copy.
+- Registration uses src/services/events.ts, src/mocks/events.ts and the registration preview. As of Phase 05 the announcement and schedule preview fixtures are disconnected. The registration notice from src/mocks/home.ts remains static explanatory copy.
 
 ## Manual checks
 

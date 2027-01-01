@@ -27,6 +27,5 @@ export type Announcement = {
 
 export type PublicNotice = Omit<Announcement, "publicationStatus" | "publishedAt"> & {
   publishedAt: string;
-  sample: boolean;
-  event: { title: string } | null;
+  event: { title: string; slug: string } | null;
 };

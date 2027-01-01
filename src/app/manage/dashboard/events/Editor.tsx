@@ -149,7 +149,7 @@ export function Editor(props: Props) {
       }
       if (result.saved) {
         changed.current = false;
-        router.replace(root + "/" + result.saved + "/preview?saved=" + (result.cleanup ? "review" : "yes"));
+        router.replace(root + "/" + result.saved + "/preview?saved=" + (result.cleanup ? "review" : "yes") + (result.review ? "&draft="+result.review : ""));
         return;
       }
       setFeedback(result);

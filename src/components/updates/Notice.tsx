@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { UpdateImage } from "@/components/updates/UpdateImage";
 import { ArrowRight, Pin } from "lucide-react";
 import { site } from "@/config/site";
 import { categories, type PublicNotice } from "@/types/announcement";
@@ -11,7 +11,7 @@ const timestamp = new Intl.DateTimeFormat("en-IN", {
 
 export function Byline({ item, lead }: { item: PublicNotice; lead?: boolean }) {
   return <div className="news-meta technical">
-    {item.sample && <strong>Development sample</strong>}
+
     {item.isPinned ? <span><Pin size={16} aria-hidden /> Pinned</span> : lead && <span>Featured</span>}
     {item.isUrgent && item.category !== "urgent" && <b>Urgent</b>}
     <b>{categories[item.category]}</b>
@@ -21,7 +21,7 @@ export function Byline({ item, lead }: { item: PublicNotice; lead?: boolean }) {
 }
 
 export function Related({ item }: { item: PublicNotice }) {
-  return item.event && <a className="news-related" href={"/events?q=" + encodeURIComponent(item.event.title)}>
+  return item.event && <a className="news-related" href={"/events/" + item.event.slug}>
     Related event · {item.event.title} <ArrowRight size={16} aria-hidden />
   </a>;
 }
@@ -39,7 +39,7 @@ export function Notice({ item, lead = false }: { item: PublicNotice; lead?: bool
         <Share title={item.title} slug={item.slug} />
       </div>
     </div>
-    {item.imageUrl && <div className="news-photo"><Image src={item.imageUrl} alt={item.imageAlt ?? ""}
-      fill sizes={lead ? "(max-width: 720px) 95vw, 42vw" : "(max-width: 720px) 95vw, 280px"} /></div>}
+    {item.imageUrl && <div className="news-photo"><UpdateImage src={item.imageUrl} alt={item.imageAlt ?? ""}
+      fill eager={lead} /></div>}
   </article>;
 }

@@ -19,6 +19,7 @@ export function Board({ items, now }: { items: Entry[]; now: number }) {
   const [filters, set] = useState(blank);
   const [compact, setCompact] = useState(false);
   const [editing, edit] = useState<{ item: Entry | null; preview: boolean } | null>(null);
+  const [review,setReview]=useState<string>();
   const [message, report] = useState("");
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -99,7 +100,7 @@ export function Board({ items, now }: { items: Entry[]; now: number }) {
         {Object.values(filters).some(Boolean) && <button onClick={() => set(blank)}>Clear filters</button>}
       </div>
     </section>
-    <p role="status">{message}</p>
+    <p role="status">{message} {review && <Link href={"/manage/dashboard/updates/"+review+"/edit"}>Review Draft →</Link>}</p>
     <div data-compact={compact}>
       {!visible.length && <p className="desk-panel">{rows.length ? "No matching schedule items." : "Create an activity or add an event to start the schedule."}</p>}
       {compact ? section("Scheduled items",visible.filter(row => !row.incomplete)) :
@@ -107,6 +108,6 @@ export function Board({ items, now }: { items: Entry[]; now: number }) {
       {section("Unscheduled",visible.filter(row => row.incomplete))}
     </div>
     {editing && <Editor item={editing.item} preview={editing.preview} now={now}
-      close={result => { edit(null); if (result) report(result); }} />}
+      close={(result,draft) => { edit(null); if (result) {report(result);setReview(draft);} }} />}
   </div>;
 }

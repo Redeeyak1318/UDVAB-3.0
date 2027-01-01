@@ -2,7 +2,7 @@
 begin transaction read only;
 
 -- One row per expectation plus an overall structural result. A missing object
--- fails its check. Run after 001–008. No policies or RPCs are exercised here.
+-- fails its check. Run after 001–009. No policies or RPCs are exercised here.
 with
 app(name) as (values ('events'),('schedule_activities'),('announcements'),('admin_members'),
   ('admin_invitations'),('site_settings'),('audit_logs'),('ownership_transfers')),
@@ -20,6 +20,7 @@ auth_columns(tbl,col,kind) as (values
 required_triggers(tbl,trig,fn,mask) as (
   select name,'stamp',case when name='schedule_activities' then 'stamp_activity' else 'stamp' end,23 from app where name <> 'audit_logs'
   union all select name,'audit_change','record_change',29 from app where name <> 'audit_logs'
+  union all select name,'schedule_notice','prepare_schedule_notice',17 from app where name in ('events','schedule_activities')
   union all select 'admin_members','preserve_owner','require_owner',29
   union all select 'admin_members','revoke_pending_offers','cancel_stale_offers',17
 ),
@@ -29,6 +30,9 @@ management(sig) as (values ('invite_admin(text)'),('accept_invitation(uuid)'),
 -- Expected effective EXECUTE for anon, authenticated, then SECURITY DEFINER.
 routines(sig,visitor,signed_in,definer) as (
   values ('public.registration_form(uuid)',true,true,true),
+    ('public.update_origins()',false,true,true),
+    ('udvab_private.prepare_schedule_notice()',false,false,true),
+    ('udvab_private.schedule_range(timestamptz,timestamptz)',false,false,false),
     ('public.editor_form(uuid)',false,true,true),
     ('public.team_directory()',false,true,true),
     ('public.my_admin_invitation()',false,true,true),
@@ -72,11 +76,11 @@ rights as (
   select r.name, r.rel, role_name, op, a.attname,
     case when op='SELECT' then
       case when r.name in ('schedule_activities','events','announcements','site_settings') then
-        a.attname not in ('created_by','updated_by','registration_url')
+        a.attname not in ('created_by','updated_by','registration_url','related_activity_id')
         and not (r.name='site_settings' and a.attname='created_at')
       else role_name='authenticated' end
     else role_name='authenticated' and r.name in ('schedule_activities','events','announcements','site_settings')
-      and a.attname not in ('id','event_date','created_by','updated_by','created_at','updated_at') end as wanted,
+      and a.attname not in ('id','event_date','created_by','updated_by','created_at','updated_at') and (a.attname <> 'related_activity_id' or op='INSERT') end as wanted,
     has_column_privilege(role_name::name,r.rel,a.attnum,op) as permitted
   from relations r join pg_attribute a on a.attrelid=r.rel and a.attnum>0 and not a.attisdropped
   cross join (values ('anon'),('authenticated')) roles(role_name)

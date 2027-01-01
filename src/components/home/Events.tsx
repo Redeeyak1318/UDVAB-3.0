@@ -19,7 +19,7 @@ import { Timeline } from "./Timeline";
 type Snapshot = Awaited<ReturnType<typeof publicSchedule>>;
 const empty: Snapshot["items"] = [];
 
-export function FeaturedEvents({ snapshot }: { snapshot: Snapshot | null }) {
+export function FeaturedEvents({ snapshot, noticeInterval=55000 }: { snapshot: Snapshot | null; noticeInterval?: number }) {
   const router = useRouter();
   const [retrying, retry] = useTransition();
   const { saved, toggle } = useSavedEvents();
@@ -30,7 +30,7 @@ export function FeaturedEvents({ snapshot }: { snapshot: Snapshot | null }) {
   const hasEvents = featuredEvents.length > 0;
 
   return <>
-    <EventRefresh interval={snapshot?.refreshIn ?? 55000} snapshot={snapshot?.now ?? 0} />
+    <EventRefresh interval={Math.min(noticeInterval,snapshot?.refreshIn ?? 55000)} snapshot={snapshot?.now ?? 0} />
     <section id="events" tabIndex={-1} aria-label="Featured events">
       <Container>
         <div className="event-heading">

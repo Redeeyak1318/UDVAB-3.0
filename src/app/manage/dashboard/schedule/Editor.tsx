@@ -10,7 +10,7 @@ import { saveSchedule } from "./actions";
 const types = ["Ceremony","Guest session","Workshop","Performance","Break","Networking","Prize distribution","General","Custom"];
 
 export function Editor({ item, preview, now, close }: {
-  item: Entry | null; preview: boolean; now: number; close: (message?: string) => void;
+  item: Entry | null; preview: boolean; now: number; close: (message?: string, review?:string) => void;
 }) {
   const panel = useRef<HTMLDialogElement>(null);
   const alert = useRef<HTMLDivElement>(null);
@@ -74,7 +74,7 @@ export function Editor({ item, preview, now, close }: {
       }
       if (response.saved) {
         dirty.current = false;
-        close(response.message);
+        close(response.message,response.review);
         return;
       }
       setResult(response);

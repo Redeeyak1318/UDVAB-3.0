@@ -1,6 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { reviewDraft } from "@/services/managed-updates";
 import { revalidatePath } from "next/cache";
 import { requireOrganizer } from "@/lib/auth/authorization";
 import { createClient } from "@/lib/supabase/server";
@@ -25,7 +26,7 @@ async function persist(db: EventDB, current: OrganizerEvent | null, values: Reco
     const mutation = current
       ? db.from("events").update(payload).eq("id", current.id).eq("updated_at", current.updated_at)
       : db.from("events").insert(payload);
-    const result = await mutation.select("id").maybeSingle<{ id: string }>();
+    const result = await mutation.select("id,updated_at").maybeSingle<{ id: string; updated_at: string }>();
     if (result.error || !result.data) {
       // A network interruption can happen after commit. Never delete a possibly
       // referenced upload on an ambiguous response.
@@ -40,7 +41,8 @@ async function persist(db: EventDB, current: OrganizerEvent | null, values: Reco
     }
     const leftover = current?.poster_path && current.poster_path !== path && !await retirePoster(db, current.poster_path);
     revalidatePath("/manage/dashboard", "layout");
-    return { saved: result.data.id, message: "Event saved.", cleanup: Boolean(leftover) };
+    const review=current ? await reviewDraft(db,current.id,result.data.updated_at) : undefined;
+    return { saved: result.data.id, review, message: "Event saved.", cleanup: Boolean(leftover) };
   } catch (error) {
     if (error instanceof PosterError) return { message: error.message, errors: { poster: error.message } };
     return { message: uncertain + (uploaded ? cleanup : "") };

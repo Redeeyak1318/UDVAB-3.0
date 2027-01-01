@@ -31,5 +31,5 @@ export function AnnouncementRegistration({ events, initialNow }: { events: Publi
   const now = useEventClock(events, initialNow);
   const event = events[0];
   return event && registrationState(event, now) === "open"
-    ? <RegistrationAction event={event} now={now} /> : <a href="/register">View registrations →</a>;
+    ? <RegistrationAction event={event} now={now} /> : null;
 }

@@ -22,15 +22,15 @@ export function Hero() {
   );
 }
 
-export function Announcement({ notice }: { notice?: PublicNotice }) {
+export function Announcement({ notice, failed }: { notice?: PublicNotice; failed?: boolean }) {
   return (
     <aside className="bg-dark text-paper" aria-label="Latest announcement">
       <Container className="bulletin">
         <Megaphone aria-hidden className="text-accent" strokeWidth={1.6} />
         <strong>Latest update</strong>
         <p>{notice ? <a className="bulletin-title" href={"/updates/" + notice.slug}>
-          {notice.sample && "Sample · "}{notice.title}
-        </a> : "Festival announcements will appear here."}</p>
+          {notice.isUrgent && "Urgent · "}{notice.title}
+        </a> : failed ? "Updates temporarily unavailable." : "Festival announcements will appear here."}</p>
         <Link href="/updates" aria-label="All updates"><span>All Updates</span> <ArrowRight aria-hidden /></Link>
       </Container>
     </aside>

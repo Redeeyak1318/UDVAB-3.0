@@ -117,12 +117,21 @@ export const publicDetail = cache(async (slug: string) => {
 export async function publicPoster(id: string) {
   if (!eventId.test(id)) return null;
   const lookup = await publicReader().from("events").select("poster_path").eq("id", id).maybeSingle();
-  const path = lookup.data?.poster_path;
-  if (lookup.error || typeof path !== "string" || path.length > 512 ||
+  return lookup.error ? null : protectedImage("event-posters", lookup.data?.poster_path);
+}
+
+export async function publicUpdateImage(id: string) {
+  if (!eventId.test(id)) return null;
+  const lookup = await publicReader().from("announcements").select("image_path").eq("id", id).maybeSingle();
+  return lookup.error ? null : protectedImage("announcement-images", lookup.data?.image_path);
+}
+
+async function protectedImage(bucket: "event-posters" | "announcement-images", path: unknown) {
+  if (typeof path !== "string" || path.length > 512 ||
       !/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\.(?:jpe?g|png|webp)$/.test(path)) return null;
   const secret = process.env.SUPABASE_STORAGE_SECRET_KEY;
   if (!secret) return null;
   const storage = createClient(supabaseConfig().url, secret, transport).storage;
-  const { data, error } = await storage.from("event-posters").download(path);
+  const { data, error } = await storage.from(bucket).download(path);
   return !error && data && data.size && data.size <= posterLimit && posterTypes.includes(data.type) ? data : null;
 }

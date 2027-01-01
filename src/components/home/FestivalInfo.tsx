@@ -7,7 +7,7 @@ import { registrationNotice } from "@/mocks/home";
 import type { PublicNotice } from "@/types/announcement";
 import Link from "next/link";
 
-export function FestivalInfo({ notices }: { notices: PublicNotice[] }) {
+export function FestivalInfo({ notices, failed }: { notices: PublicNotice[]; failed?: boolean }) {
   const [featured, ...more] = notices;
   return (
     <>
@@ -19,15 +19,15 @@ export function FestivalInfo({ notices }: { notices: PublicNotice[] }) {
           </div>
           <div className="notice-list">
             <article>
-              <p className="technical"><Pin aria-hidden size={17} /> {featured?.sample && "Sample / "}{featured?.isUrgent ? "Urgent" : "Festival announcements"}</p>
-              <h3>{featured ? <Link href={"/updates/" + featured.slug}>{featured.title}</Link> : "No updates yet"}</h3>
+              <p className="technical">{featured?.isPinned && <><Pin aria-hidden size={17} /> Pinned / </>}{featured?.isUrgent ? "Urgent" : "Festival announcements"}</p>
+              <h3>{featured ? <Link href={"/updates/" + featured.slug}>{featured.title}</Link> : failed ? "Updates temporarily unavailable" : "No updates yet"}</h3>
               <p>{featured?.excerpt ?? "Check back here for announcements from the organizers."}</p>
               <Megaphone className="notice-icon" aria-hidden strokeWidth={1.2} />
             </article>
             {more.map(update => (
               <article key={update.id}>
                 <Bell aria-hidden size={22} />
-                <div><h3><Link href={"/updates/" + update.slug}>{update.sample && "Sample · "}{update.title}</Link></h3><p>{update.excerpt}</p></div>
+                <div><h3><Link href={"/updates/" + update.slug}>{update.isPinned && "Pinned · "}{update.isUrgent && "Urgent · "}{update.title}</Link></h3><p>{update.excerpt}</p></div>
               </article>
             ))}
           </div>

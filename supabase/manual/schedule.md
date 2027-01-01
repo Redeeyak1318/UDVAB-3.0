@@ -16,7 +16,7 @@ The application withholds registration actions and rechecks the current override
 
 Schedule edits and timing changes in the full event editor evaluate venue overlaps on the server. Confirmation resubmits and checks the current list again. These warnings do not reserve a venue or serialize concurrent writes to separate records. Duplicating an activity creates a private draft. The dashboard does not permanently delete activities.
 
-The old /schedule?preview=1 fixture switch has been removed. The unused schedule preview fixture is retained for reference. The registration directory, related Update pages and development-only notice samples still depend on shared mock event data. The registration preview remains available to its existing consumer.
+The old /schedule?preview=1 fixture switch has been removed. The unused schedule preview fixture is retained for reference. Only Registration still consumes shared mock events and the registration preview. Updates and homepage notices use anonymous Supabase reads after 009.
 
 ## Registration RPC regression checks
 

@@ -9,6 +9,7 @@ export type Entry = Pick<EventSummary, "id" | "title" | "starts_at" | "ends_at" 
   registration_opens_at: string | null; registration_deadline: string | null;
 };
 export type SaveResult = {
+  review?: string;
   message: string; saved?: boolean; errors?: Record<string,string>; warnings?: string[];
 };
 

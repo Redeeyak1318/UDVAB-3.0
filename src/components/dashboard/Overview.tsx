@@ -2,7 +2,7 @@ import { CalendarClock, CalendarDays, CheckCheck, ClipboardPen, FilePlus2, MailP
   Megaphone, Newspaper, TicketCheck, UserPlus, Users, type LucideIcon } from "lucide-react";
 import { IndustrialStripes } from "@/components/ui";
 import Link from "next/link";
-import { team, schedule as schedulePath, events as eventPath } from "./navigation";
+import { team, updates as updatePath, schedule as schedulePath, events as eventPath } from "./navigation";
 import { categories } from "@/types/announcement";
 import { site } from "@/config/site";
 import type { dashboardOverview, Result } from "@/services/dashboard";
@@ -41,16 +41,12 @@ for (const [table, label] of Object.entries({ events: "Event", schedule_activiti
 }
 
 function QuickActions({ owner }: { owner: boolean }) {
-  const items: [string, LucideIcon][] = [
-    ["Publish Update", Megaphone],
-  ];
+
   return <section className="desk-panel">
     <h2>Quick actions</h2>
     <div className="desk-quick"><Link href={eventPath + "/new"} prefetch={false}><FilePlus2 size={18} aria-hidden />Create Event</Link>
       <Link href={schedulePath} prefetch={false}><CalendarClock size={18} aria-hidden />Manage Schedule</Link>
-      {items.map(([label, Icon]) => <button key={label} disabled>
-      <Icon aria-hidden size={18} />{label}<small className="technical">Soon</small>
-    </button>)}{owner && <Link href={team + "?invite=1"} prefetch={false}><UserPlus size={18} aria-hidden />Invite Admin</Link>}</div>
+      <Link href={updatePath + "/new"} prefetch={false}><Megaphone size={18} aria-hidden />Publish Update</Link>{owner && <Link href={team + "?invite=1"} prefetch={false}><UserPlus size={18} aria-hidden />Invite Admin</Link>}</div>
   </section>;
 }
 
@@ -79,8 +75,9 @@ export function Overview({ data, name }: { data: Awaited<ReturnType<typeof dashb
       </section>
       <section className="desk-panel">
         <h2>Recent updates</h2>
-        {updates.value?.length ? <ul>{updates.value.map((item, i) =>
-          <li key={i}><div><strong>{item.title}</strong><Stamp value={item.updated_at} />
+        <Link href={updatePath+"?automatic=1"} prefetch={false}>Automatic drafts awaiting review · {data.automatic.error ?? data.automatic.value} →</Link>
+        {updates.value?.length ? <ul>{updates.value.map(item =>
+          <li key={item.id}><div><strong><Link href={updatePath+"/"+item.id+"/preview"} prefetch={false}>{item.title}</Link></strong><Stamp value={item.updated_at} />
             <p>{categoryLabels.get(item.category) ?? item.category}</p></div>
             <span className="desk-tag technical">{item.publication_status}</span></li>
         )}</ul> : <PanelState error={updates.error}>No announcements have been created yet.</PanelState>}
