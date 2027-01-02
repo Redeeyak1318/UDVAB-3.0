@@ -12,7 +12,7 @@ export const metadata = {title:"Manage registrations | UDVAB 3.0"};
 
 export default async function Registrations({searchParams}:PageProps<"/manage/dashboard/registrations">) {
   const [{items,serverNow},policies,params,forms,counts,tools] = await Promise.all([eventDirectory(),policyEvents(),searchParams,formDirectory(),syncDirectory(),registrationTools()]);
-  const records=Object.keys(tools);
+  const records=Object.keys(tools).filter(id=>tools[id].records);
   const next = items.reduce<number | null>((at,row) => row.nextChange !== null &&
     (at === null || row.nextChange < at) ? row.nextChange : at, null);
   const { role } = await requireOrganizer();

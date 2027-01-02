@@ -89,3 +89,7 @@ Apply `supabase/migrations/014_registration_decisions.sql` once after 013 with t
 ## Phase 06B.5 · Notifications and exports
 
 Apply `supabase/migrations/015_registration_notifications_exports.sql` once after 014. Review existing export grants first. See [installation, permission and recovery procedures](manual/registration-notifications-exports.md). Use `supabase/manual/verify_registration_notifications_exports.sql` for read-only inspection. The separate transactional fixture is strictly for an empty disposable local database. No historical mail is scheduled. No new credentials are required.
+
+## 016 · QR passes and attendance
+
+After 015 review grants, then apply `supabase/migrations/016_registration_attendance.sql` once. Run `supabase/manual/verification.sql` and `supabase/manual/verify_registration_attendance.sql` for read-only checks. See [attendance setup and recovery](manual/registration-attendance.md) for browser packages, operator access, expiry and the separate disposable-only test. No new secrets or background tasks.

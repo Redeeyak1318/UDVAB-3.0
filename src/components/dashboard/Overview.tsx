@@ -93,7 +93,7 @@ function QuickActions({ owner }: { owner: boolean }) {
   </section>;
 }
 
-export function Overview({ data, name, formSummary, submissions, records, notifications, exportsEnabled }: { notifications:boolean;exportsEnabled:boolean; records:boolean; submissions:number|null; formSummary:{total:number;ready:number}|null; data: Awaited<ReturnType<typeof dashboardOverview>>; name: string }) {
+export function Overview({ data, name, formSummary, submissions, records, notifications, exportsEnabled, attendance }: { attendance:boolean; notifications:boolean;exportsEnabled:boolean; records:boolean; submissions:number|null; formSummary:{total:number;ready:number}|null; data: Awaited<ReturnType<typeof dashboardOverview>>; name: string }) {
   const { total, live, drafts, open, upcoming, announcements, admin, events, updates } = data;
   const metrics: Metric[] = [
     ["Total events", total, CalendarDays], ["Published events", live, CheckCheck],
@@ -107,6 +107,7 @@ export function Overview({ data, name, formSummary, submissions, records, notifi
       <time className="technical" dateTime={data.now}>{date.format(Date.parse(data.now))} · IST</time>
     </div>
     <Metrics items={metrics} />
+    {attendance&&<p className="technical"><Link href={registrations} prefetch={false}>Attendance · Choose an event →</Link></p>}
     {records&&<p className="technical"><Link href={registrations} prefetch={false}>Records and decisions{notifications&&' · Notifications'}{exportsEnabled&&' · Exports'} · Choose an event →</Link></p>}
     {submissions!==null && <p className="technical"><Link href={registrations} prefetch={false}>Imported submissions · {submissions} across authorized events →</Link></p>}
     {formSummary && <p className="technical"><Link href={registrations} prefetch={false}>

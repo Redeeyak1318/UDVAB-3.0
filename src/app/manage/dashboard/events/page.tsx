@@ -12,7 +12,7 @@ export const metadata = { title: "Manage events | UDVAB 3.0" };
 
 export default async function EventsPage() {
   const [{ items, serverNow },forms,counts,tools] = await Promise.all([eventDirectory(),formDirectory(),syncDirectory(),registrationTools()]);
-  const records=Object.keys(tools);
+  const records=Object.keys(tools).filter(id=>tools[id].records);
   const next = items.reduce<number | null>((earliest, { nextChange }) =>
     nextChange !== null && (earliest === null || nextChange < earliest) ? nextChange : earliest, null);
   return <>

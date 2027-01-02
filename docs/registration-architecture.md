@@ -13,7 +13,7 @@ This is the authoritative registration roadmap. Phase 06A controls public regist
 7. **Duplicates.** Default to one registration per participant per event. Explicitly opt into multiple entries. Flag overlapping team memberships. Separate retry deduplication from participant-level review. Unresolved duplicates must never silently reserve capacity.
 8. **Changes.** Configure modification and withdrawal permissions and independent IST deadlines. Support correction and team replacement requests with organizer oversight. Replacement review defaults on for eligible teams. Missing deadlines mean no policy-specific cutoff.
 9. **Notifications.** Plan dashboard notices and configurable email, delivery history, deduplicated jobs and bounded retries. Keep message contents out of general audit logs.
-10. **Passes.** Issue unique registration IDs and opaque QR passes only for confirmed registrations. Verify current eligibility and prevent duplicate check-ins atomically. Defer PDF passes and individual member codes.
+10. **Passes.** Issue unique registration IDs and opaque QR passes only for confirmed registrations. Verify current eligibility and prevent duplicate check-ins atomically. Issue separately per confirmed member. PDF downloads remain deferred.
 11. **Delegation.** An active Owner manages grants. Each capability independently covers no events, a shared assigned-event list or all current and future events. Access to one operation implies no other operation. Attendance will use a minimal check-in projection.
 12. **Synchronization.** Support automatic and manual sync, historical imports, response edits, retry handling and logs. Verify the configured form and response with a trusted provider read. Treat an Apps Script signal only as a prompt to reconcile. Uniqueness on form connection and response ID makes repeated imports identifiable. Compare source revisions before applying updates and reconcile missed edits with overlapping checkpoints.
 13. **Exports.** Offer scoped CSV and Excel exports with selected columns and filters, attendance reports and certificate-ready lists. Audit the actor, scope and export selections without logging participant rows.
@@ -31,7 +31,7 @@ This is the authoritative registration roadmap. Phase 06A controls public regist
 | 06B.3 | Participant records, teams and duplicates | Planned |
 | 06B.4 | Payments, approvals, capacity and waitlists | Planned |
 | 06B.5 | Notifications and exports | Planned |
-| 06B.6 | Registration IDs, QR passes and attendance | Planned |
+| 06B.6 | Registration IDs, QR passes and attendance | Source implemented · verify 016 |
 | 06B.7 | Retention, privacy and integration | Planned |
 | 07 | Participant authentication and dashboard | Planned |
 
@@ -106,3 +106,7 @@ See [installation and recovery](../supabase/manual/registration-notifications-ex
 - An after-insert history trigger captures trusted transition codes. Registration plus transaction identity coalesces related actions. Private outbox and attempt tables store status, opaque bindings, attempt metadata and controlled failure codes. No address, raw payload or rendered body is persisted. Record visibility, verified linked leader or individual membership and the current Google identity gate delivery. Additional members and imported addresses cannot authorize sends.
 - The manual worker uses the existing signing boundary with a distinct notification domain, short-lived single-use lease tickets and a separate dispatch check after Gmail authorization. No external request runs in an SQL transaction. Ambiguous dispatch is quarantined. Future participant linking, in-app channels and scheduled processing must evaluate current identity and permissions again. Never turn blocked historical notices into an automatic mailing list.
 - The export RPC projects only selected authorized fields from the current effective records, filtered by event. A digest binds confirmation to the actor, event, options and ordered projection. Successful generation logs only the event, report, selected column names and count. CSV generation and download stay private and memory-bound. Future erasure must account for outstanding notifications, fingerprints and audit retention.
+
+## Phase 06B.6 · QR passes and attendance
+
+The registration UUID is the reference, never an authorization credential. Private entry_passes stores only a digest of the random credential. Private entry_visits retains each check-in and any subsequent reversal. The visit UUID doubles as a retry key and the exact reversal target. Membership occupant UUIDs separate replacement history from current team attendance. Each mutation takes the management lock, event lock, policy and registration locks, then membership and pass locks. The live decision projection and verified account check remain authoritative. No participant account creation or pass distribution is included. See [the attendance runbook](../supabase/manual/registration-attendance.md).

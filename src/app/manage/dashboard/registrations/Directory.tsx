@@ -117,7 +117,7 @@ export function Directory({items,now,next,saved,policies,forms,counts,records,to
           <div><span className="desk-tag technical">Event · {publicationLabels[item.effective]}</span>
             <p>{registrationLabels[item.registration]}</p>
             <small>{item.schedule_override || (item.registration_status_override ? "Manual" : "Automatic")}</small>
-            {records.includes(item.id)&&<p><Link className="underline" prefetch={false} href={registrations+"/"+item.id+"/records"}>Participant records</Link> · <Link className="underline" prefetch={false} href={registrations+"/"+item.id+"/decisions"}>Decisions</Link></p>}{(tools[item.id]?.download||tools[item.id]?.notify)&&<div className="ops-bar underline"><ToolLinks id={item.id} access={tools[item.id]}/></div>}
+            {records.includes(item.id)&&<p><Link className="underline" prefetch={false} href={registrations+"/"+item.id+"/records"}>Participant records</Link> · <Link className="underline" prefetch={false} href={registrations+"/"+item.id+"/decisions"}>Decisions</Link></p>}{(tools[item.id]?.attendance||tools[item.id]?.download||tools[item.id]?.notify)&&<div className="ops-bar underline"><ToolLinks id={item.id} access={tools[item.id]}/></div>}
             {counts?.[item.id]!==undefined && <p><Link className="underline" href={registrations+"/"+item.id+"/sync"} prefetch={false}>{counts[item.id]} imported</Link></p>}
             {forms?.[item.id] && <p><Link className="underline" href={registrations+"/"+item.id+"/form"} prefetch={false}>{forms[item.id]}</Link></p>}</div>
           <Menu access={tools[item.id]} records={records.includes(item.id)} count={counts?.[item.id]} form={forms?.[item.id]} policy={policies?.includes(item.id) ?? false} item={item} busy={busy} act={act}/>
