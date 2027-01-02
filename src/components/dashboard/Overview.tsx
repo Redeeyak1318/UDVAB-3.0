@@ -30,6 +30,13 @@ const actions = new Map<string, string>([
   ["registration_permissions.update","Registration permissions updated"],
   ["registration_forms.create_approve","Form connection approved"],
   ["registration_forms.restore_approve","Form connection restored"],
+  ["registration_sync.manual","Incremental sync started"],
+  ["registration_sync.backfill","Historical import started"],
+  ["registration_sync.retry","Sync retry initiated"],
+  ["registration_sync.completed","Registration scan completed"],
+  ["registration_sync.failed","Registration scan failed"],
+  ["registration_sync.conflict","Registration configuration changed"],
+  ["registration_sync.interrupted","Registration scan interrupted"],
   ["registration_forms.activate","Form activated"],
   ["registration_forms.replace","Form replaced"],
   ["registration_forms.archive","Form disconnected"],
@@ -63,7 +70,7 @@ function QuickActions({ owner }: { owner: boolean }) {
   </section>;
 }
 
-export function Overview({ data, name, formSummary }: { formSummary:{total:number;ready:number}|null; data: Awaited<ReturnType<typeof dashboardOverview>>; name: string }) {
+export function Overview({ data, name, formSummary, submissions }: { submissions:number|null; formSummary:{total:number;ready:number}|null; data: Awaited<ReturnType<typeof dashboardOverview>>; name: string }) {
   const { total, live, drafts, open, upcoming, announcements, admin, events, updates } = data;
   const metrics: Metric[] = [
     ["Total events", total, CalendarDays], ["Published events", live, CheckCheck],
@@ -77,6 +84,7 @@ export function Overview({ data, name, formSummary }: { formSummary:{total:numbe
       <time className="technical" dateTime={data.now}>{date.format(Date.parse(data.now))} · IST</time>
     </div>
     <Metrics items={metrics} />
+    {submissions!==null && <p className="technical"><Link href={registrations} prefetch={false}>Imported submissions · {submissions} across authorized events →</Link></p>}
     {formSummary && <p className="technical"><Link href={registrations} prefetch={false}>
       Google Forms · {formSummary.ready} mappings ready at last check / {formSummary.total} authorized events →
     </Link></p>}

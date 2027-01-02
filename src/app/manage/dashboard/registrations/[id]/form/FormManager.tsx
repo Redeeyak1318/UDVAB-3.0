@@ -43,7 +43,7 @@ function SummaryFields({s,m}:{s:Structure;m:Mapping}) {
   </li>)}</ul>;
 }
 
-export function FormManager({initial}:{initial:Workspace}) {
+export function FormManager({initial,canSync}:{initial:Workspace;canSync:boolean}) {
   const [w,setWorkspace]=useState(initial);
   const [selected,select]=useState(initial.forms[0]?.id??"");
   const [input,setInput]=useState("");
@@ -189,6 +189,7 @@ export function FormManager({initial}:{initial:Workspace}) {
   return <div className="form-map">
     <header className="ops-bar"><h1>Form mapping <IndustrialStripes/></h1>
       <Link href={registrations}>Registrations</Link>
+      {canSync && <Link href={path+"/sync"} prefetch={false}>Registration sync</Link>}
       <Link href={path+"/edit"}>Settings</Link>
       {w.policyAccess && <Link href={path+"/policy"}>Policy</Link>}
       {w.owner && <Link href={registrations+"/forms"} prefetch={false}>OAuth connection</Link>}
@@ -198,7 +199,7 @@ export function FormManager({initial}:{initial:Workspace}) {
       <p>{format(c)} · Policy {c.compatible?"compatible":c.policy?"needs review":"missing"}</p>
       <p className="ops-help">Public registration URL · {w.url||"Not set"}</p>
       {c.format==="Team" && <p>Include the leader in team size. Map a required team name and leader name. Verified respondent email belongs to the leader.</p>}
-      <p>{active?"Active connection · "+active.snapshot.title:"Disconnected"} · Manual checks only. Ready to sync describes configuration only. No responses are imported.</p>
+      <p>{active?"Active connection · "+active.snapshot.title:"Disconnected"} · Manual checks only. Ready to sync describes configuration only. Mapping changes do not import responses.</p>
     </section>
     <div className="map-status" role="status">
       {busy?"Working…":message}

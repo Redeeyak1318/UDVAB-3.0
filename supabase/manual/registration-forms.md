@@ -1,5 +1,7 @@
 # Registration forms · Phase 06B.2B
 
+These checks cover the mapping phase. With the current general verifier follow [012 setup and acceptance](registration-sync.md) after 011. Only explicitly initiated synchronization reads responses. Mapping alone never imports them.
+
 ## Install and recover
 
 1. Start from a verified installation through 010. Back up the database and rehearse on a separate project. Review existing global and assigned manage_forms grants before enabling this capability. Check that Supabase Vault is available under vault, pgcrypto provides extensions.hmac(bytea,bytea,text), and only trusted roles can read decrypted secrets. Keep both vault and udvab_private outside the exposed Data API schemas.

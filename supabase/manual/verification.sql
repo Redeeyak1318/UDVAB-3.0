@@ -2,7 +2,7 @@
 begin transaction read only;
 
 -- One row per expectation plus an overall structural result. A missing object
--- fails its check. Run after 001–011. No policies or RPCs are exercised here.
+-- fails its check. Run after 001–012. No policies or RPCs are exercised here.
 with
 app(name) as (values ('events'),('schedule_activities'),('announcements'),('admin_members'),
   ('admin_invitations'),('site_settings'),('audit_logs'),('ownership_transfers')),
@@ -41,6 +41,14 @@ routines(sig,visitor,signed_in,definer) as (
     ('udvab_private.protect_form_history()',false,false,false),
     ('udvab_private.protect_form_url()',false,false,true),
     ('public.form_link_locked(uuid)',false,true,true),
+    ('public.sync_directory()',false,true,true),
+    ('public.sync_workspace(uuid,integer)',false,true,true),
+    ('public.apply_registration_sync(text,text)',false,true,true),
+    ('udvab_private.sync_ready(udvab_private.registration_forms,public.events,udvab_private.registration_settings)',false,false,false),
+    ('udvab_private.import_observation(udvab_private.registration_sync_runs,uuid,jsonb,boolean)',false,false,false),
+    ('udvab_private.sync_revision(uuid)',false,false,false),
+    ('udvab_private.invalidate_sync_access()',false,false,true),
+    ('udvab_private.invalidate_sync()',false,false,true),
     ('public.form_directory()',false,true,true),
     ('public.form_workspace(uuid)',false,true,true),
     ('public.apply_form_change(text,text)',false,true,true),
@@ -109,7 +117,7 @@ checks(label,expected,actual) as (
     not exists (select from (values ('anon'),('authenticated')) r(who)
       where has_table_privilege(r.who::name,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
       or has_any_column_privilege(r.who::name,c.oid,'SELECT,INSERT,UPDATE,REFERENCES'))),false)::text
-  from (values ('registration_settings'),('registration_permissions'),('registration_assignments'),('registration_forms'),('registration_mapping_versions'),('registration_fields'),('registrations'),('registration_members'),('registration_history'),('registration_sync_runs')) x(tbl) left join pg_class c on
+  from (values ('registration_settings'),('registration_permissions'),('registration_assignments'),('registration_forms'),('registration_mapping_versions'),('registration_fields'),('registrations'),('registration_members'),('registration_history'),('registration_sync_runs'),('sync_observations'),('sync_failures')) x(tbl) left join pg_class c on
     c.relnamespace='udvab_private'::regnamespace and c.relname=x.tbl and c.relkind='r'
   union all
   select 'Table public.'||name,'present, RLS on',
@@ -258,7 +266,7 @@ select p.oid::regprocedure as routine, pg_get_userbyid(p.proowner) as owner_role
   has_function_privilege('authenticated',p.oid,'EXECUTE') as authenticated_execute
 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
 where n.nspname='udvab_private' or (n.nspname='public' and p.proname in
- ('form_link_locked','form_directory','form_workspace','apply_form_change','registration_policy_events','registration_policy','save_registration_policy','registration_access',
+ ('sync_directory','sync_workspace','apply_registration_sync','form_link_locked','form_directory','form_workspace','apply_form_change','registration_policy_events','registration_policy','save_registration_policy','registration_access',
   'save_registration_access','registration_form','editor_form','invite_admin','accept_invitation','revoke_invitation',
   'set_admin_active','initiate_transfer','accept_transfer','cancel_transfer',
   'team_directory','my_admin_invitation','reinvite_admin','claim_invitation_email'))

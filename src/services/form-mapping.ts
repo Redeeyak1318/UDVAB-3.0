@@ -43,7 +43,7 @@ function receipt(value:unknown):value is {id:string;revision:string} {
 const denied="Form access unavailable. Check your event assignment and permissions.";
 // Future synchronization must repeat this check and compare the confirmed context,
 // public URI and fingerprint under the revision lock before processing any data.
-export function preflight(snapshot:Structure,w:Workspace,mapping:NonNullable<Source["draft"]>) {
+export function preflight(snapshot:Structure,w:Pick<Workspace,"context"|"url">,mapping:NonNullable<Source["draft"]>) {
   const {errors,warnings}=validate(snapshot,w.context,mapping);
   return {errors,warnings,publicMatch:snapshot.uri===w.url,fingerprint:fingerprint(snapshot)};
 }

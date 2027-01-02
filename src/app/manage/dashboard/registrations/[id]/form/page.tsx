@@ -1,3 +1,4 @@
+import {syncDirectory} from "@/services/registration-sync";
 import {notFound} from "next/navigation";
 import {readForms} from "@/services/form-mapping";
 import {FormManager} from "./FormManager";
@@ -9,5 +10,6 @@ export default async function MappingPage({params}:PageProps<"/manage/dashboard/
   const {id}=await params;
   const initial=await readForms(id);
   if (!initial) notFound();
-  return <FormManager key={id} initial={initial}/>;
+  const counts=await syncDirectory();
+  return <FormManager canSync={counts?.[id]!==undefined} key={id} initial={initial}/>;
 }

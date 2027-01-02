@@ -4,6 +4,8 @@ For event linking after authorization see [Phase 06B.2B](registration-forms.md).
 
 Only the active Owner manages the connection under Registrations → Google Forms connection. The existing organizer login and Gmail sender are independent. No migration, form ID, response import or participant access is needed.
 
+For authorized response retrieval using the same grant see [manual registration synchronization](registration-sync.md). OAuth setup and connection checks never retrieve submissions.
+
 ## Google Cloud and local configuration
 
 Use the separate **UDVAB 3.0 Forms Service** Web application client in **UDVAB 3 Auth**. Keep Forms API enabled. Register exactly `http://localhost:3000/api/google/forms/callback`. Configure the consent screen and, for External / Testing, add **udvab.ieeedu@gmail.com** as a test user. Allow only these scopes for this grant.

@@ -1,16 +1,16 @@
 -- Catalogue only. Run after 010 as migration owner. No application rows or RPC calls.
 begin transaction read only;
-with installed as (select to_regclass('udvab_private.registration_mapping_versions') is not null as mapped),
+with installed as (select to_regclass('udvab_private.registration_mapping_versions') is not null as mapped, to_regclass('udvab_private.sync_observations') is not null as synced),
 expected(tbl,cols,fks,checks) as (values
   ('registration_settings','event_id,revision,payment,approval,capacity,unit,waitlist,promotion,multiple,modifications,modify_until,withdrawals,withdraw_until,replacement_review,created_by,updated_by,created_at,updated_at',3,12),
   ('registration_permissions','member_id,revision,global_caps,assigned_caps,updated_by,updated_at',2,3),
   ('registration_assignments','member_id,event_id,assigned_by,assigned_at',3,0),
   ('registration_forms','id,event_id,form_id,active,verified_collection,created_by,created_at,updated_at',case when (select mapped from installed) then 5 else 2 end,case when (select mapped from installed) then 7 else 2 end),
   ('registration_fields','id,connection_id,question_id,field_key,required,updated_by,updated_at',2,2),
-  ('registrations','id,event_id,connection_id,response_id,submitted_at,response_updated_at,received_at,updated_at,entry_type,approval_state,payment_state,allocation,withdrawal_state,correction_state,duplicate_state,anonymized_at',2,11),
-  ('registration_members','id,registration_id,member_role,membership,verified_email,identity_source,account_id,confirmed_at,anonymized_at,created_at,updated_at',2,9),
+  ('registrations','id,event_id,connection_id,response_id,submitted_at,response_updated_at,received_at,updated_at,entry_type,approval_state,payment_state,allocation,withdrawal_state,correction_state,duplicate_state,anonymized_at',case when (select synced from installed) then 3 else 2 end,case when (select synced from installed) then 12 else 11 end),
+  ('registration_members','id,registration_id,member_role,membership,verified_email,identity_source,account_id,confirmed_at,anonymized_at,created_at,updated_at',2,case when (select synced from installed) then 10 else 9 end),
   ('registration_history','id,registration_id,actor_kind,organizer_id,action,created_at',2,3),
-  ('registration_sync_runs','id,connection_id,run_kind,requested_by,started_at,finished_at,outcome,error_code',2,6)
+  ('registration_sync_runs','id,connection_id,run_kind,requested_by,started_at,finished_at,outcome,error_code',case when (select synced from installed) then 4 else 2 end,case when (select synced from installed) then 7 else 6 end)
 ), rels as (
   select e.*,c.oid,c.relrowsecurity from expected e left join pg_class c
     on c.relname=e.tbl and c.relnamespace='udvab_private'::regnamespace and c.relkind='r'
@@ -40,6 +40,11 @@ expected(tbl,cols,fks,checks) as (values
   union all
   select 'registration_forms',col,'public.admin_members','user_id','a'
     from (values ('approved_by'),('changed_by'),('archived_by')) x(col) where (select mapped from installed)
+  union all
+  select tbl,'connection_id,mapping_version','udvab_private.registration_mapping_versions','connection_id,version_no','r'
+  from (values ('registrations'),('registration_sync_runs')) additions(tbl) where (select synced from installed)
+  union all
+  select 'registration_sync_runs','lease_actor','public.admin_members','user_id','a' where (select synced from installed)
 ), actual_fk as (
   select r.tbl,c.confrelid,c.confdeltype::text as del,c.convalidated,
     array(select a.attname::text from unnest(c.conkey) with ordinality k(num,pos)

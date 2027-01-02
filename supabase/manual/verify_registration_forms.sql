@@ -1,4 +1,5 @@
 -- Run as migration owner after 011. Catalogues only, no secret values or application data.
+-- After 012 also run verify_registration_sync.sql for the two new version references and signed sync boundary.
 begin transaction read only;
 with tables(t) as (values ('registration_forms'),('registration_fields'),('registration_mapping_versions'),
   ('registration_permissions'),('registration_assignments'),('registration_settings'),('registration_history'),
