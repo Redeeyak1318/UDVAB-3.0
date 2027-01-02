@@ -1,4 +1,4 @@
-import { recordEvents } from "@/services/registration-records";
+import {registrationTools} from "@/services/registration-tools";
 import { syncDirectory } from "@/services/registration-sync";
 import { formDirectory } from "@/services/form-mapping";
 import { eventDirectory } from "@/services/managed-events";
@@ -11,7 +11,8 @@ import { effectivePublications, publicationLabels, root } from "@/lib/events/man
 export const metadata = { title: "Manage events | UDVAB 3.0" };
 
 export default async function EventsPage() {
-  const [{ items, serverNow },forms,counts,records] = await Promise.all([eventDirectory(),formDirectory(),syncDirectory(),recordEvents()]);
+  const [{ items, serverNow },forms,counts,tools] = await Promise.all([eventDirectory(),formDirectory(),syncDirectory(),registrationTools()]);
+  const records=Object.keys(tools);
   const next = items.reduce<number | null>((earliest, { nextChange }) =>
     nextChange !== null && (earliest === null || nextChange < earliest) ? nextChange : earliest, null);
   return <>
@@ -27,6 +28,6 @@ export default async function EventsPage() {
       })}
     </dl>
     <p className="ops-help">Scheduled events count as published from release until expiry. All times are in IST.</p>
-    <Directory records={records} counts={counts} forms={forms} items={items} serverNow={serverNow} next={next} />
+    <Directory tools={tools} records={records} counts={counts} forms={forms} items={items} serverNow={serverNow} next={next} />
   </>;
 }

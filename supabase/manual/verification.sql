@@ -58,6 +58,15 @@ routines(sig,visitor,signed_in,definer) as (
     ('udvab_private.place_entry(public.events,udvab_private.registration_settings,uuid,uuid)',false,false,false),
     ('udvab_private.evaluate_entry(public.events,udvab_private.registration_settings,uuid,uuid)',false,false,false),
     ('udvab_private.reconsider_entry(udvab_private.registrations,public.events,udvab_private.registration_settings,uuid,text)',false,false,false),
+    ('udvab_private.handle_notice(jsonb)',false,false,false),
+    ('public.registration_tools()',false,true,true),
+    ('udvab_private.notification_recipient(udvab_private.registrations)',false,false,false),
+    ('udvab_private.notification_snapshot(udvab_private.registrations)',false,false,false),
+    ('udvab_private.capture_registration_notice()',false,false,true),
+    ('udvab_private.notice_state(udvab_private.registration_outbox,udvab_private.registrations)',false,false,false),
+    ('public.notification_workspace(uuid,integer,text,text)',false,true,true),
+    ('public.process_registration_notice(text,text)',false,true,true),
+    ('public.registration_export(uuid,jsonb,text)',false,true,true),
     ('public.decision_workspace(uuid,jsonb)',false,true,true),
     ('public.apply_decision(uuid,uuid,uuid,text,text,text,boolean,boolean,boolean)',false,true,true),
     ('public.record_events()',false,true,true),
@@ -140,7 +149,7 @@ checks(label,expected,actual) as (
     not exists (select from (values ('anon'),('authenticated')) r(who)
       where has_table_privilege(r.who::name,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
       or has_any_column_privilege(r.who::name,c.oid,'SELECT,INSERT,UPDATE,REFERENCES'))),false)::text
-  from (values ('registration_settings'),('registration_permissions'),('registration_assignments'),('registration_forms'),('registration_mapping_versions'),('registration_fields'),('registrations'),('registration_members'),('registration_history'),('registration_sync_runs'),('sync_observations'),('sync_failures'),('record_pairs')) x(tbl) left join pg_class c on
+  from (values ('registration_settings'),('registration_permissions'),('registration_assignments'),('registration_forms'),('registration_mapping_versions'),('registration_fields'),('registrations'),('registration_members'),('registration_history'),('registration_sync_runs'),('sync_observations'),('sync_failures'),('record_pairs'),('registration_outbox'),('notification_attempts')) x(tbl) left join pg_class c on
     c.relnamespace='udvab_private'::regnamespace and c.relname=x.tbl and c.relkind='r'
   union all
   select 'Table public.'||name,'present, RLS on',
@@ -289,7 +298,7 @@ select p.oid::regprocedure as routine, pg_get_userbyid(p.proowner) as owner_role
   has_function_privilege('authenticated',p.oid,'EXECUTE') as authenticated_execute
 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
 where n.nspname='udvab_private' or (n.nspname='public' and p.proname in
- ('decision_workspace','apply_decision','record_events','record_directory','record_detail','change_record','sync_directory','sync_workspace','apply_registration_sync','form_link_locked','form_directory','form_workspace','apply_form_change','registration_policy_events','registration_policy','save_registration_policy','registration_access',
+ ('registration_tools','registration_export','notification_workspace','process_registration_notice','decision_workspace','apply_decision','record_events','record_directory','record_detail','change_record','sync_directory','sync_workspace','apply_registration_sync','form_link_locked','form_directory','form_workspace','apply_form_change','registration_policy_events','registration_policy','save_registration_policy','registration_access',
   'save_registration_access','registration_form','editor_form','invite_admin','accept_invitation','revoke_invitation',
   'set_admin_active','initiate_transfer','accept_transfer','cancel_transfer',
   'team_directory','my_admin_invitation','reinvite_admin','claim_invitation_email'))

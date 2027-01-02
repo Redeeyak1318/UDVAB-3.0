@@ -30,6 +30,7 @@ const actions = new Map<string, string>([
   ["registration_permissions.update","Registration permissions updated"],
   ["registration_forms.create_approve","Form connection approved"],
   ["registration_forms.restore_approve","Form connection restored"],
+  ["registration_export.generated","Registration export generated"],
   ["registration_decisions.manual_approval","Manual approval"],
   ["registration_decisions.automatic_approval","Automatic approval"],
   ["registration_decisions.registration_rejected","Registration rejected"],
@@ -92,7 +93,7 @@ function QuickActions({ owner }: { owner: boolean }) {
   </section>;
 }
 
-export function Overview({ data, name, formSummary, submissions, records }: { records:boolean; submissions:number|null; formSummary:{total:number;ready:number}|null; data: Awaited<ReturnType<typeof dashboardOverview>>; name: string }) {
+export function Overview({ data, name, formSummary, submissions, records, notifications, exportsEnabled }: { notifications:boolean;exportsEnabled:boolean; records:boolean; submissions:number|null; formSummary:{total:number;ready:number}|null; data: Awaited<ReturnType<typeof dashboardOverview>>; name: string }) {
   const { total, live, drafts, open, upcoming, announcements, admin, events, updates } = data;
   const metrics: Metric[] = [
     ["Total events", total, CalendarDays], ["Published events", live, CheckCheck],
@@ -106,7 +107,7 @@ export function Overview({ data, name, formSummary, submissions, records }: { re
       <time className="technical" dateTime={data.now}>{date.format(Date.parse(data.now))} · IST</time>
     </div>
     <Metrics items={metrics} />
-    {records&&<p className="technical"><Link href={registrations} prefetch={false}>Participant records and decisions · Choose an event →</Link></p>}
+    {records&&<p className="technical"><Link href={registrations} prefetch={false}>Records and decisions{notifications&&' · Notifications'}{exportsEnabled&&' · Exports'} · Choose an event →</Link></p>}
     {submissions!==null && <p className="technical"><Link href={registrations} prefetch={false}>Imported submissions · {submissions} across authorized events →</Link></p>}
     {formSummary && <p className="technical"><Link href={registrations} prefetch={false}>
       Google Forms · {formSummary.ready} mappings ready at last check / {formSummary.total} authorized events →

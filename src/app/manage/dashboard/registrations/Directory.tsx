@@ -1,4 +1,7 @@
 "use client";
+import {ToolLinks} from "@/components/dashboard/ToolLinks";
+import type {Tools} from "@/services/registration-tools";
+
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -18,9 +21,10 @@ const pageSize = 10;
 function compareTime(a:string|null,b:string|null) {
   return (a ? Date.parse(a) : Infinity) - (b ? Date.parse(b) : Infinity);
 }
-function Menu({item,busy,act,policy,form,count,records}:{records:boolean;count?:number;form?:string;policy:boolean;item:ManagedRow;busy:boolean;act:(row:ManagedRow,mode:string,label:string)=>void}) {
+function Menu({item,busy,act,policy,form,count,records,access}:{access?:Tools;records:boolean;count?:number;form?:string;policy:boolean;item:ManagedRow;busy:boolean;act:(row:ManagedRow,mode:string,label:string)=>void}) {
   return <RowActions title={item.title}>
     <Link href={registrations+"/"+item.id+"/edit"} prefetch={false}>Edit settings</Link>
+    <ToolLinks id={item.id} access={access}/>
     {records && <Link href={registrations+"/"+item.id+"/decisions"} prefetch={false}>Registration decisions</Link>}
     {records && <Link href={registrations+"/"+item.id+"/records"} prefetch={false}>Participant records</Link>}
     {count!==undefined && <Link href={registrations+"/"+item.id+"/sync"} prefetch={false}>Registration sync</Link>}
@@ -36,8 +40,8 @@ function Menu({item,busy,act,policy,form,count,records}:{records:boolean;count?:
   </RowActions>;
 }
 
-type Props = {records:string[];counts:Record<string,number>|null;forms:Record<string,string>|null;policies:string[]|null;items:ManagedRow[];now:number;next:number|null;saved:boolean};
-export function Directory({items,now,next,saved,policies,forms,counts,records}:Props) {
+type Props = {tools:Record<string,Tools>;records:string[];counts:Record<string,number>|null;forms:Record<string,string>|null;policies:string[]|null;items:ManagedRow[];now:number;next:number|null;saved:boolean};
+export function Directory({items,now,next,saved,policies,forms,counts,records,tools}:Props) {
   const router = useRouter();
   const [filters,setFilters] = useState(defaults);
   const [page,setPage] = useState(1);
@@ -113,10 +117,10 @@ export function Directory({items,now,next,saved,policies,forms,counts,records}:P
           <div><span className="desk-tag technical">Event · {publicationLabels[item.effective]}</span>
             <p>{registrationLabels[item.registration]}</p>
             <small>{item.schedule_override || (item.registration_status_override ? "Manual" : "Automatic")}</small>
-            {records.includes(item.id)&&<p><Link className="underline" prefetch={false} href={registrations+"/"+item.id+"/records"}>Participant records</Link> · <Link className="underline" prefetch={false} href={registrations+"/"+item.id+"/decisions"}>Decisions</Link></p>}
+            {records.includes(item.id)&&<p><Link className="underline" prefetch={false} href={registrations+"/"+item.id+"/records"}>Participant records</Link> · <Link className="underline" prefetch={false} href={registrations+"/"+item.id+"/decisions"}>Decisions</Link></p>}{(tools[item.id]?.download||tools[item.id]?.notify)&&<div className="ops-bar underline"><ToolLinks id={item.id} access={tools[item.id]}/></div>}
             {counts?.[item.id]!==undefined && <p><Link className="underline" href={registrations+"/"+item.id+"/sync"} prefetch={false}>{counts[item.id]} imported</Link></p>}
             {forms?.[item.id] && <p><Link className="underline" href={registrations+"/"+item.id+"/form"} prefetch={false}>{forms[item.id]}</Link></p>}</div>
-          <Menu records={records.includes(item.id)} count={counts?.[item.id]} form={forms?.[item.id]} policy={policies?.includes(item.id) ?? false} item={item} busy={busy} act={act}/>
+          <Menu access={tools[item.id]} records={records.includes(item.id)} count={counts?.[item.id]} form={forms?.[item.id]} policy={policies?.includes(item.id) ?? false} item={item} busy={busy} act={act}/>
         </article>)}
       {pages>1 && <nav className="ops-bar" aria-label="Registration pages">
         <button disabled={current===1} onClick={()=>setPage(current-1)}>Previous</button>

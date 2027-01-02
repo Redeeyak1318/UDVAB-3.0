@@ -1,0 +1,8 @@
+.reg-tools .ops-counts {display:flex;flex-wrap:wrap;gap:4px;border:0;background:transparent}
+.reg-tools .ops-counts>div {flex:1 1 140px;border:1px solid var(--color-line)}
+.reg-tools .ops-check {display:flex;gap:.6rem;align-items:center;margin:0}
+.reg-tools .ops-check input {width:1.25rem;flex:none}
+.reg-tools summary {cursor:pointer;font-weight:700;padding:.75rem 0;border-top:1px solid var(--color-line)}
+.reg-tools iframe {width:100%;height:32rem;border:1px solid var(--color-line)}
+.reg-tools pre {white-space:pre-wrap;overflow-wrap:anywhere}
+.reg-tools .ops-bar {gap:.65rem}

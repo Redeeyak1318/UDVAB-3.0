@@ -1,5 +1,8 @@
-.decisions .ops-counts {grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}
-.decisions .ops-counts>div {padding:.65rem}
+.decisions {container-type:inline-size}
+.decisions .ops-counts {display:flex;flex-wrap:wrap;background:transparent;border:0;gap:4px}
+.decisions .ops-counts>div {flex:1 1 135px;border:1px solid var(--color-line);padding:.65rem}
+@container (min-width: 560px){.decisions .ops-counts>div {flex-basis:calc(25% - 4px)}}
+@container (min-width: 870px){.decisions .ops-counts>div {flex-basis:calc(16.666% - 4px)}}
 .decisions .ops-counts dd {font-size:1.55rem}
 .decisions .ops-bar {gap:.65rem}
 .decisions .desk-panel {display:grid;gap:.4rem;grid-template-columns:minmax(0,1fr)}

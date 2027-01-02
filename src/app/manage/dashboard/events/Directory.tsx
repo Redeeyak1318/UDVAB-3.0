@@ -1,4 +1,7 @@
 "use client";
+import {ToolLinks} from "@/components/dashboard/ToolLinks";
+import type {Tools} from "@/services/registration-tools";
+
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -16,7 +19,8 @@ import { Poster } from "./Poster";
 const size = 10;
 const actionLabels = { duplicate: "Duplicate", archive: "Archive", restore: "Restore as draft", unpublish: "Unpublish" };
 
-export function Directory({ items, serverNow, next, forms, counts, records }: {
+export function Directory({ items, serverNow, next, forms, counts, records, tools }: {
+  tools:Record<string,Tools>;
   records:string[];
   counts:Record<string,number>|null;
   forms: Record<string,string>|null;
@@ -101,6 +105,7 @@ export function Directory({ items, serverNow, next, forms, counts, records }: {
           <div><span className="desk-tag technical">{publicationLabels[item.effective]}</span>
             <p>{item.visibility} · {registrationLabels[item.registration]}</p></div>
           <EventActions title={item.title}>
+              <ToolLinks id={item.id} access={tools[item.id]}/>
               <Link href={path + "/edit"} prefetch={false}>Edit</Link><Link href={path + "/preview"} prefetch={false}>Preview</Link>
               {records.includes(item.id)&&<Link href={"/manage/dashboard/registrations/"+item.id+"/decisions"} prefetch={false}>Registration decisions</Link>}
               {records.includes(item.id)&&<Link href={"/manage/dashboard/registrations/"+item.id+"/records"} prefetch={false}>Participant records</Link>}

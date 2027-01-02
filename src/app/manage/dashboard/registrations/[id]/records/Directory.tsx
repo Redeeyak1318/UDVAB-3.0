@@ -1,4 +1,7 @@
 "use client";
+import {ToolLinks} from "@/components/dashboard/ToolLinks";
+import type {Tools} from "@/services/registration-tools";
+
 import Link from "next/link";
 import {useState,useTransition} from "react";
 import {registrations} from "@/components/dashboard/navigation";
@@ -16,7 +19,7 @@ const filters=[
   ["sort","Order",{"":"Newest submission",oldest:"Oldest submission",updated:"Recently updated",firstUpdate:"Least recently updated"}]
 ] as const;
 
-export function Directory({id,initial}:{id:string;initial:DirectoryData}) {
+export function Directory({id,initial,access}:{access?:Tools;id:string;initial:DirectoryData}) {
   const [current,setCurrent]=useState({initial,data:initial,query:defaults});
   const [draft,setDraft]=useState(defaults);
   const [error,report]=useState("");
@@ -33,7 +36,7 @@ export function Directory({id,initial}:{id:string;initial:DirectoryData}) {
   }
   if (error==="denied") return <Unavailable status={error}/>;
   return <>
-    <header className="ops-bar"><h1>Participant records</h1><Link prefetch={false} href={registrations+"/"+id+"/decisions"}>Decisions</Link><Link prefetch={false} href={registrations}>Registrations</Link></header>
+    <header className="ops-bar"><h1>Participant records</h1><ToolLinks id={id} access={access}/><Link prefetch={false} href={registrations+"/"+id+"/decisions"}>Decisions</Link><Link prefetch={false} href={registrations}>Registrations</Link></header>
     <h2>{data.title}</h2>
     <dl className="ops-counts">{Object.entries({"Submissions":data.total,"Needs attention":data.attention,"Open matches":data.duplicates,"Pending edits":data.pending}).map(([name,n])=>
       <div key={name}><dt>{name}</dt><dd>{n}</dd></div>)}</dl>

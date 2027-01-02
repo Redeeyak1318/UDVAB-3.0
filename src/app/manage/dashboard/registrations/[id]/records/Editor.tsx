@@ -1,4 +1,7 @@
 "use client";
+import {ToolLinks} from "@/components/dashboard/ToolLinks";
+import type {Tools} from "@/services/registration-tools";
+
 
 import Link from "next/link";
 import {useEffect,useState,useTransition} from "react";
@@ -28,7 +31,7 @@ function fieldName(row:Detail,key:string) {
   return row.labels[key]||human(key);
 }
 
-export function Editor({id,initial}:{id:string;initial:Detail}) {
+export function Editor({id,initial,access}:{access?:Tools;id:string;initial:Detail}) {
   const [edit,setEdit]=useState<{base:Detail;draft:Draft}|null>(null);
   const [saved,setSaved]=useState<{initial:Detail;data:Detail}|null>(null);
   const latest=saved?.initial===initial?saved.data:initial;
@@ -87,7 +90,7 @@ export function Editor({id,initial}:{id:string;initial:Detail}) {
       {Object.entries(reasons).filter(([key])=>key!=="participant_request"||row.requests).map(([key,text])=><option key={key} value={key}>{text}</option>)}
     </select></label>;
   return <>
-    <header className="ops-bar"><h1>Registration details</h1><Link prefetch={false} href={registrations+"/"+id+"/decisions"}>Decisions</Link><Link href={path} prefetch={false}>All records</Link></header>
+    <header className="ops-bar"><h1>Registration details</h1><ToolLinks id={id} access={access}/><Link prefetch={false} href={registrations+"/"+id+"/decisions"}>Decisions</Link><Link href={path} prefetch={false}>All records</Link></header>
     <section className="desk-panel">
       <h2>{row.title}</h2>
       {row.decision&&<p>{Object.entries(row.decision).map(([key,value])=>human(key)+" · "+human(value)).join(" / ")}</p>}

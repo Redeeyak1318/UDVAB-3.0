@@ -1,4 +1,7 @@
 "use client";
+import {ToolLinks} from "@/components/dashboard/ToolLinks";
+import type {Tools} from "@/services/registration-tools";
+
 
 import Link from "next/link";
 import {useRef,useState,useTransition} from "react";
@@ -22,7 +25,7 @@ const errors={conflict:"Records or policy changed. Refresh and review before act
   error:"Result uncertain. Refresh to check current records before trying again."};
 type Selection={op:Operation;r?:Row;version:string};
 
-export function Board({id,initial}:{id:string;initial:Workspace}){
+export function Board({id,initial,access}:{access?:Tools;id:string;initial:Workspace}){
   const [w,show]=useState(initial);
   const [draft,edit]=useState(defaults);
   const [query,select]=useState(defaults);
@@ -63,7 +66,7 @@ export function Board({id,initial}:{id:string;initial:Workspace}){
   const queueReason=selection&&["promote","allocate","continue_queue"].includes(selection.op);
   const payment=selection&&["verify","deny_payment"].includes(selection.op);
   return <div className="records decisions">
-    <header className="ops-bar"><h1>Registration decisions</h1><Link prefetch={false} href={path}>Records</Link>
+    <header className="ops-bar"><h1>Registration decisions</h1><ToolLinks id={id} access={access}/><Link prefetch={false} href={path}>Records</Link>
       <button disabled={busy} onClick={()=>refresh(query)}>Refresh</button></header>
     <section className="desk-panel">
       <h2>{w.title}</h2>
