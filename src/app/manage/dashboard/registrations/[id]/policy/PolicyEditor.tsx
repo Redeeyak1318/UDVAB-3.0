@@ -36,7 +36,7 @@ export function PolicyEditor({id,snapshot}:{id:string;snapshot:PolicySnapshot}) 
   }
   return <>
     <header className="ops-bar"><h1>Registration policy</h1><Link href={registrations}>All registrations</Link></header>
-    <p className="ops-note">Planning only. Saving does not process payments, approve entries, reserve places or change the public form.</p>
+    <p className="ops-note">Changes affect future decisions and queue processing. Existing allocations remain reserved. Review payment changes and process eligible entries from Decisions.</p>
     {!base.compatible && <p role="alert" className="ops-note">Event settings changed. This policy needs review. Previous payment method · {p?.payment}. Previous capacity unit · {p?.unit}. Confirm the new choices before saving.</p>}
     <form className="ops-edit" onSubmit={submit}>
       <fieldset disabled={pending}>

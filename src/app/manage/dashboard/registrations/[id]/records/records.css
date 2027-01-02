@@ -24,3 +24,9 @@
   .record-grid,.record-answer { grid-template-columns:minmax(0,1fr); gap:.5rem }
   .records .ops-counts>div { display:block }
 }
+
+@media(min-width:1051px){
+  .record-answer small {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .record-columns {background:var(--color-ink);color:var(--color-paper)}
+}
+@media(max-width:1050px){.record-columns {display:none}}

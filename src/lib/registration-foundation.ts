@@ -1,8 +1,8 @@
 export const capabilities = [
   ["view_records","View registrations","Read registration details for the permitted events."],
   ["manage_records","Manage records","Correct records and review members, response edits and contact matches. Requires View registrations."],
-  ["decide","Approve or reject","Decide registration applications."],
-  ["verify_payment","Verify payments","Review payment evidence and record verification."],
+  ["decide","Approve or reject","Approve, withdraw and promote entries. Requires View registrations."],
+  ["verify_payment","Verify payments","Review references and external evidence. Requires View registrations."],
   ["export_records","Export participant information","Download sensitive data for the permitted events."],
   ["manage_forms","Manage form connections","Configure verified form sources and field mappings."],
   ["sync","Run synchronization","Start imports and retries for connected forms."],

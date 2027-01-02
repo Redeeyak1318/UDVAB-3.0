@@ -81,3 +81,7 @@ In staging, repeat anonymous requests before, at and after release and expiry fo
 ## Phase 06B.3 · Participant records
 
 After 012, apply only `supabase/migrations/013_registration_records.sql` before updating the dashboard. Review existing records grants first. Follow [installation and verification](manual/registration-records.md), including the new read-only `supabase/manual/verify_registration_records.sql`. Keep private schemas unexposed. No new secrets or reimport.
+
+## Phase 06B.4 · Registration decisions
+
+Apply `supabase/migrations/014_registration_decisions.sql` once after 013 with the same migration owner. Review existing decision and payment grants before rollout. Follow [installation and acceptance](manual/registration-decisions.md) for the full verifier order. The read-only verifier is `supabase/manual/verify_registration_decisions.sql`. Never run the separate fixture script on production. No new environment variables, reimport or automatic processing of existing records.

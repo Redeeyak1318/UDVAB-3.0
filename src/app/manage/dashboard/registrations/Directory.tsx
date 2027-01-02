@@ -21,6 +21,7 @@ function compareTime(a:string|null,b:string|null) {
 function Menu({item,busy,act,policy,form,count,records}:{records:boolean;count?:number;form?:string;policy:boolean;item:ManagedRow;busy:boolean;act:(row:ManagedRow,mode:string,label:string)=>void}) {
   return <RowActions title={item.title}>
     <Link href={registrations+"/"+item.id+"/edit"} prefetch={false}>Edit settings</Link>
+    {records && <Link href={registrations+"/"+item.id+"/decisions"} prefetch={false}>Registration decisions</Link>}
     {records && <Link href={registrations+"/"+item.id+"/records"} prefetch={false}>Participant records</Link>}
     {count!==undefined && <Link href={registrations+"/"+item.id+"/sync"} prefetch={false}>Registration sync</Link>}
     {form && <Link href={registrations+"/"+item.id+"/form"} prefetch={false}>Form mapping</Link>}
@@ -112,7 +113,7 @@ export function Directory({items,now,next,saved,policies,forms,counts,records}:P
           <div><span className="desk-tag technical">Event · {publicationLabels[item.effective]}</span>
             <p>{registrationLabels[item.registration]}</p>
             <small>{item.schedule_override || (item.registration_status_override ? "Manual" : "Automatic")}</small>
-            {records.includes(item.id)&&<p><Link className="underline" prefetch={false} href={registrations+"/"+item.id+"/records"}>Participant records</Link></p>}
+            {records.includes(item.id)&&<p><Link className="underline" prefetch={false} href={registrations+"/"+item.id+"/records"}>Participant records</Link> · <Link className="underline" prefetch={false} href={registrations+"/"+item.id+"/decisions"}>Decisions</Link></p>}
             {counts?.[item.id]!==undefined && <p><Link className="underline" href={registrations+"/"+item.id+"/sync"} prefetch={false}>{counts[item.id]} imported</Link></p>}
             {forms?.[item.id] && <p><Link className="underline" href={registrations+"/"+item.id+"/form"} prefetch={false}>{forms[item.id]}</Link></p>}</div>
           <Menu records={records.includes(item.id)} count={counts?.[item.id]} form={forms?.[item.id]} policy={policies?.includes(item.id) ?? false} item={item} busy={busy} act={act}/>

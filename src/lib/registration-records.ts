@@ -1,8 +1,9 @@
 export type Member={slot:number;name?:string;email?:string;phone?:string};
 export type Answers={fields:Record<string,string[]>;respondent:string|null;members:Member[];deferred:boolean};
 export type Pair={peer:string;revision:string;signals:string[];state:string;changed:boolean};
-type Activity={when:string;actor:string;organizer:string|null;action:string;fields:string[]|null;reason:string|null;peer:string|null};
+type Activity={transition?:Record<string,[string,string]>|null;when:string;actor:string;organizer:string|null;action:string;fields:string[]|null;reason:string|null;peer:string|null};
 export type Detail={
+  decision?:Record<string,string>;
   id:string;title:string;kind:"individual"|"team";revision:string;config:string;manage:boolean;locked:boolean;
   requests:boolean;multiple:boolean|null;min:number;max:number;source:string|null;labels:Record<string,string>;
   submitted:string;synced:string|null;received:string;observed:string;updated:string;original:Answers;effective:Answers;
@@ -25,6 +26,11 @@ export const reasons:Record<string,string>={
   duplicate_submission:"Repeated submission confirmed",new_evidence:"New evidence",insufficient_evidence:"Insufficient evidence"
 };
 const descriptions:Record<string,string>={
+  reference_conflict:"Reconcile a reused payment reference",
+  verification_stale:"Payment evidence needs a new review",duplicate_review:"Unresolved contact match",
+  identity_ack:"Identity acknowledgement",member_structure:"Check membership structure",
+  source_conflict:"Conflicting source timestamps",fee_incomplete:"Missing fee or incompatible fee basis",
+  policy_incomplete:"Check registration policy and event settings",
   ...labels,...reasons,respondent:"Google respondent · unverified",payment_reference:"Payment reference · unverified",
   identity_unproven:"Identity unproven",missing_required:"Mandatory information missing",team_size:"Team size outside event limits",
   member_incomplete:"Check member names, slots and emails",review:"Review match",primary:"Linked duplicate",

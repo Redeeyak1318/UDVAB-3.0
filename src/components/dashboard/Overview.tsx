@@ -30,6 +30,22 @@ const actions = new Map<string, string>([
   ["registration_permissions.update","Registration permissions updated"],
   ["registration_forms.create_approve","Form connection approved"],
   ["registration_forms.restore_approve","Form connection restored"],
+  ["registration_decisions.manual_approval","Manual approval"],
+  ["registration_decisions.automatic_approval","Automatic approval"],
+  ["registration_decisions.registration_rejected","Registration rejected"],
+  ["registration_decisions.decision_reopened","Decision reopened"],
+  ["registration_decisions.payment_verified","Payment verified"],
+  ["registration_decisions.payment_rejected","Payment rejected"],
+  ["registration_decisions.payment_reversed","Payment reversed"],
+  ["registration_decisions.allocated","Allocated"],
+  ["registration_decisions.waitlisted","Waitlisted"],
+  ["registration_decisions.automatic_promotion","Automatic promotion"],
+  ["registration_decisions.manual_promotion","Manual promotion"],
+  ["registration_decisions.administrative_withdrawal","Administrative withdrawal"],
+  ["registration_decisions.withdrawal_accepted","Withdrawal accepted"],
+  ["registration_decisions.withdrawal_declined","Withdrawal declined"],
+  ["registration_decisions.reinstated_for_review","Reinstated for review"],
+  ["registration_decisions.material_reconsideration","Material reconsideration"],
   ["registration_records.organizer_correction","Registration corrected"],
   ["registration_records.proposal_accepted","Response edit accepted"],
   ["registration_records.proposal_rejected","Response edit rejected"],
@@ -90,7 +106,7 @@ export function Overview({ data, name, formSummary, submissions, records }: { re
       <time className="technical" dateTime={data.now}>{date.format(Date.parse(data.now))} · IST</time>
     </div>
     <Metrics items={metrics} />
-    {records&&<p className="technical"><Link href={registrations} prefetch={false}>Participant records · Choose an event →</Link></p>}
+    {records&&<p className="technical"><Link href={registrations} prefetch={false}>Participant records and decisions · Choose an event →</Link></p>}
     {submissions!==null && <p className="technical"><Link href={registrations} prefetch={false}>Imported submissions · {submissions} across authorized events →</Link></p>}
     {formSummary && <p className="technical"><Link href={registrations} prefetch={false}>
       Google Forms · {formSummary.ready} mappings ready at last check / {formSummary.total} authorized events →

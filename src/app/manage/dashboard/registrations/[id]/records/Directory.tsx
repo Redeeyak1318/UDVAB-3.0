@@ -33,7 +33,7 @@ export function Directory({id,initial}:{id:string;initial:DirectoryData}) {
   }
   if (error==="denied") return <Unavailable status={error}/>;
   return <>
-    <header className="ops-bar"><h1>Participant records</h1><Link prefetch={false} href={registrations}>Registrations</Link></header>
+    <header className="ops-bar"><h1>Participant records</h1><Link prefetch={false} href={registrations+"/"+id+"/decisions"}>Decisions</Link><Link prefetch={false} href={registrations}>Registrations</Link></header>
     <h2>{data.title}</h2>
     <dl className="ops-counts">{Object.entries({"Submissions":data.total,"Needs attention":data.attention,"Open matches":data.duplicates,"Pending edits":data.pending}).map(([name,n])=>
       <div key={name}><dt>{name}</dt><dd>{n}</dd></div>)}</dl>

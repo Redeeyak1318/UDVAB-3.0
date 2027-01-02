@@ -66,7 +66,7 @@ export function Editor({id,initial}:{id:string;initial:Detail}) {
     setEdit(null);setReason("");report("Local edits discarded.");
   }
   function submit(operation:Operation,pair?:Pair) {
-    if (!reason||busy||stale||!window.confirm(prompts[operation]+(pair?"\n"+pair.peer:""))) return;
+    if (!reason||busy||stale||!window.confirm(prompts[operation]+" Material changes may reopen decisions, release places and promote queued entries." +(pair?"\n"+pair.peer:""))) return;
     const payload={config:row.config,...(pair?{peer:pair.peer,revision:pair.revision}:operation==="correct"?patch:{key:row.key})};
     start(async()=>{
       try {
@@ -87,9 +87,10 @@ export function Editor({id,initial}:{id:string;initial:Detail}) {
       {Object.entries(reasons).filter(([key])=>key!=="participant_request"||row.requests).map(([key,text])=><option key={key} value={key}>{text}</option>)}
     </select></label>;
   return <>
-    <header className="ops-bar"><h1>Registration details</h1><Link href={path} prefetch={false}>All records</Link></header>
+    <header className="ops-bar"><h1>Registration details</h1><Link prefetch={false} href={registrations+"/"+id+"/decisions"}>Decisions</Link><Link href={path} prefetch={false}>All records</Link></header>
     <section className="desk-panel">
       <h2>{row.title}</h2>
+      {row.decision&&<p>{Object.entries(row.decision).map(([key,value])=>human(key)+" · "+human(value)).join(" / ")}</p>}
       <p className="technical">{row.id}</p>
       <p>{human(row.kind)} · Google Forms · {row.source||"Imported response"}</p>
       <div className="record-grid ops-help">
@@ -142,6 +143,7 @@ export function Editor({id,initial}:{id:string;initial:Detail}) {
           {dirty&&<strong>Unsaved changes</strong>}</div>
       </form>}
       <p className="ops-help">Reported contacts are unverified. {team&&!row.locked&&"Members are pending. "} Comparison highlights changes from the effective record.</p>
+      <div aria-hidden="true" className="record-answer record-columns"><strong>Field</strong><strong>Effective</strong><strong>Original</strong>{row.proposal&&<strong>Proposed</strong>}</div>
       {comparison(row).filter(x=>team||x.key!=="collection").map(x=><article key={x.key} className="record-answer" data-change={!!x.change}>
         <strong>{fieldName(row,x.key)} {x.change&&"· "+x.change}</strong>
         <div><small>Effective</small>{x.before||"—"}</div>
@@ -178,7 +180,7 @@ export function Editor({id,initial}:{id:string;initial:Detail}) {
     <section className="desk-panel"><h2>Activity · Latest first</h2>
       {row.history.map((item,i)=><article className="record-row" key={i}>
         <div>{displayTime(item.when)} · {human(item.actor)}<p className="technical">{item.organizer}</p></div>
-        <div>{human(item.action)}{item.reason&&" · "+human(item.reason)}<p>{item.peer}</p></div>
+        <div>{human(item.action)}{item.reason&&" · "+human(item.reason)}<p>{item.peer}</p>{Object.entries(item.transition??{}).map(([k,[from,to]])=><p key={k}>{human(k)} · {human(from)} → {human(to)}</p>)}</div>
         <div>{item.fields?.map(k=>fieldName(row,k)).join(" · ")}</div>
       </article>)}
     </section>

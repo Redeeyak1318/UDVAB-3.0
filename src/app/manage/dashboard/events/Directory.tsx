@@ -102,6 +102,7 @@ export function Directory({ items, serverNow, next, forms, counts, records }: {
             <p>{item.visibility} · {registrationLabels[item.registration]}</p></div>
           <EventActions title={item.title}>
               <Link href={path + "/edit"} prefetch={false}>Edit</Link><Link href={path + "/preview"} prefetch={false}>Preview</Link>
+              {records.includes(item.id)&&<Link href={"/manage/dashboard/registrations/"+item.id+"/decisions"} prefetch={false}>Registration decisions</Link>}
               {records.includes(item.id)&&<Link href={"/manage/dashboard/registrations/"+item.id+"/records"} prefetch={false}>Participant records</Link>}
               {counts?.[item.id]!==undefined && <Link href={"/manage/dashboard/registrations/"+item.id+"/sync"} prefetch={false}>Registration sync</Link>}
               {forms?.[item.id] && <Link href={"/manage/dashboard/registrations/"+item.id+"/form"} prefetch={false}>Form mapping</Link>}

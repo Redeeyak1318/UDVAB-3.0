@@ -47,6 +47,19 @@ routines(sig,visitor,signed_in,definer) as (
     ('udvab_private.record_candidates(udvab_private.registrations)',false,false,false),
     ('udvab_private.record_issues(udvab_private.registrations,public.events,jsonb)',false,false,false),
     ('udvab_private.record_locked(uuid)',false,false,false),
+    ('udvab_private.pay_key(jsonb)',false,false,false),
+    ('udvab_private.decision_version(uuid)',false,false,false),
+    ('udvab_private.seats(jsonb,text)',false,false,false),
+    ('udvab_private.used_places(uuid,text)',false,false,false),
+    ('udvab_private.decision_facts(udvab_private.registrations,public.events,udvab_private.registration_settings)',false,false,false),
+    ('udvab_private.decision_log(udvab_private.registrations,text,text,uuid,boolean)',false,false,false),
+    ('udvab_private.queue_first(public.events,udvab_private.registration_settings)',false,false,false),
+    ('udvab_private.advance_queue(public.events,udvab_private.registration_settings,uuid,uuid)',false,false,false),
+    ('udvab_private.place_entry(public.events,udvab_private.registration_settings,uuid,uuid)',false,false,false),
+    ('udvab_private.evaluate_entry(public.events,udvab_private.registration_settings,uuid,uuid)',false,false,false),
+    ('udvab_private.reconsider_entry(udvab_private.registrations,public.events,udvab_private.registration_settings,uuid,text)',false,false,false),
+    ('public.decision_workspace(uuid,jsonb)',false,true,true),
+    ('public.apply_decision(uuid,uuid,uuid,text,text,text,boolean,boolean,boolean)',false,true,true),
     ('public.record_events()',false,true,true),
     ('public.record_directory(uuid,jsonb)',false,true,true),
     ('public.record_detail(uuid,uuid)',false,true,true),
@@ -276,7 +289,7 @@ select p.oid::regprocedure as routine, pg_get_userbyid(p.proowner) as owner_role
   has_function_privilege('authenticated',p.oid,'EXECUTE') as authenticated_execute
 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
 where n.nspname='udvab_private' or (n.nspname='public' and p.proname in
- ('record_events','record_directory','record_detail','change_record','sync_directory','sync_workspace','apply_registration_sync','form_link_locked','form_directory','form_workspace','apply_form_change','registration_policy_events','registration_policy','save_registration_policy','registration_access',
+ ('decision_workspace','apply_decision','record_events','record_directory','record_detail','change_record','sync_directory','sync_workspace','apply_registration_sync','form_link_locked','form_directory','form_workspace','apply_form_change','registration_policy_events','registration_policy','save_registration_policy','registration_access',
   'save_registration_access','registration_form','editor_form','invite_admin','accept_invitation','revoke_invitation',
   'set_admin_active','initiate_transfer','accept_transfer','cancel_transfer',
   'team_directory','my_admin_invitation','reinvite_admin','claim_invitation_email'))

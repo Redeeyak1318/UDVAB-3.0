@@ -51,7 +51,7 @@ export function AccessEditor({target,name,access,events}:Props) {
     <fieldset disabled={busy}>
       <section className="desk-panel ops-fields">
         <h2>{review?"Review changes":"Capabilities"} · {name}</h2>
-        <p className="ops-wide ops-note">Policy management, approved mapping, synchronization and participant records are operational. Record changes require both View registrations and Manage records. Other grants are saved for future modules. Global grants include future events.</p>
+        <p className="ops-wide ops-note">Policy management, approved mapping, synchronization and participant records are operational. Corrections, decisions and payment checks each require View registrations plus their own grant. Other grants are saved for future modules. Global grants include future events.</p>
         {capabilities.map(([key,label,help])=><div key={key}>
           {review ? <p><strong>{label}</strong><br/>{labels[scopeFor(base,key)]} → {labels[scopes[key]]}</p> :
             <Select label={label} value={scopes[key]} onChange={e=>{
