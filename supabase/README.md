@@ -77,3 +77,7 @@ Use separate actual sessions through the API, not privileged SQL Editor reads, t
 Also test invalid image types and oversized uploads, malformed and editor form URLs, opening and closing boundaries in IST, failed writes rolling back audit rows, and private media after unpublishing. Repeat verification.sql after each installation stage where all referenced objects exist.
 
 In staging, repeat anonymous requests before, at and after release and expiry for both scheduled and published rows without editing them. Include a live notice whose related event is still hidden. Compare registration_form for explicit open without a deadline, future opening, expired deadline, incomplete automatic windows, full, cancelled, postponed, closed, walk-in and completed cases. Confirm the Auth column types before deployment if the project uses a different Auth version. Missing fields or claims require compatibility review, never bypassing Google verification.
+
+## Phase 06B.3 · Participant records
+
+After 012, apply only `supabase/migrations/013_registration_records.sql` before updating the dashboard. Review existing records grants first. Follow [installation and verification](manual/registration-records.md), including the new read-only `supabase/manual/verify_registration_records.sql`. Keep private schemas unexposed. No new secrets or reimport.

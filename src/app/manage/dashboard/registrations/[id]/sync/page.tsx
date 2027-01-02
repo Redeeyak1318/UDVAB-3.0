@@ -23,6 +23,7 @@ export default async function SyncPage({params,searchParams}:PageProps<"/manage/
   return <div className="sync-workspace">
     <header className="ops-bar"><h1>Registration sync <IndustrialStripes/></h1>
       <Link href={registrations}>Registrations</Link>
+      {view.preview && <Link href={path+"/records"} prefetch={false}>Participant records</Link>}
       {view.mapping && <Link href={path+"/form"}>Form mapping</Link>}
     </header>
     <section className="desk-panel">

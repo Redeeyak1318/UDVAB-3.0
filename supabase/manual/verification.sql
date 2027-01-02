@@ -41,6 +41,16 @@ routines(sig,visitor,signed_in,definer) as (
     ('udvab_private.protect_form_history()',false,false,false),
     ('udvab_private.protect_form_url()',false,false,true),
     ('public.form_link_locked(uuid)',false,true,true),
+    ('udvab_private.record_keys(uuid,jsonb)',false,false,false),
+    ('udvab_private.record_stamp()',false,false,false),
+    ('udvab_private.record_visible(udvab_private.registrations)',false,false,false),
+    ('udvab_private.record_candidates(udvab_private.registrations)',false,false,false),
+    ('udvab_private.record_issues(udvab_private.registrations,public.events,jsonb)',false,false,false),
+    ('udvab_private.record_locked(uuid)',false,false,false),
+    ('public.record_events()',false,true,true),
+    ('public.record_directory(uuid,jsonb)',false,true,true),
+    ('public.record_detail(uuid,uuid)',false,true,true),
+    ('public.change_record(uuid,uuid,uuid,text,text,jsonb)',false,true,true),
     ('public.sync_directory()',false,true,true),
     ('public.sync_workspace(uuid,integer)',false,true,true),
     ('public.apply_registration_sync(text,text)',false,true,true),
@@ -117,7 +127,7 @@ checks(label,expected,actual) as (
     not exists (select from (values ('anon'),('authenticated')) r(who)
       where has_table_privilege(r.who::name,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
       or has_any_column_privilege(r.who::name,c.oid,'SELECT,INSERT,UPDATE,REFERENCES'))),false)::text
-  from (values ('registration_settings'),('registration_permissions'),('registration_assignments'),('registration_forms'),('registration_mapping_versions'),('registration_fields'),('registrations'),('registration_members'),('registration_history'),('registration_sync_runs'),('sync_observations'),('sync_failures')) x(tbl) left join pg_class c on
+  from (values ('registration_settings'),('registration_permissions'),('registration_assignments'),('registration_forms'),('registration_mapping_versions'),('registration_fields'),('registrations'),('registration_members'),('registration_history'),('registration_sync_runs'),('sync_observations'),('sync_failures'),('record_pairs')) x(tbl) left join pg_class c on
     c.relnamespace='udvab_private'::regnamespace and c.relname=x.tbl and c.relkind='r'
   union all
   select 'Table public.'||name,'present, RLS on',
@@ -266,7 +276,7 @@ select p.oid::regprocedure as routine, pg_get_userbyid(p.proowner) as owner_role
   has_function_privilege('authenticated',p.oid,'EXECUTE') as authenticated_execute
 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
 where n.nspname='udvab_private' or (n.nspname='public' and p.proname in
- ('sync_directory','sync_workspace','apply_registration_sync','form_link_locked','form_directory','form_workspace','apply_form_change','registration_policy_events','registration_policy','save_registration_policy','registration_access',
+ ('record_events','record_directory','record_detail','change_record','sync_directory','sync_workspace','apply_registration_sync','form_link_locked','form_directory','form_workspace','apply_form_change','registration_policy_events','registration_policy','save_registration_policy','registration_access',
   'save_registration_access','registration_form','editor_form','invite_admin','accept_invitation','revoke_invitation',
   'set_admin_active','initiate_transfer','accept_transfer','cancel_transfer',
   'team_directory','my_admin_invitation','reinvite_admin','claim_invitation_email'))

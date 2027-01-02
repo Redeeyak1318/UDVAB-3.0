@@ -1,0 +1,26 @@
+.records { min-width:0; overflow-wrap:anywhere; display:grid; grid-template-columns:minmax(0,1fr); gap:1rem }
+.records h2,.records h3 { font:700 1.1rem/1.35 var(--font-sans,sans-serif); margin-block:.65rem }
+.records .ops-counts { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.records fieldset,.records label,.records .desk-panel { min-width:0 }
+.records .record-feedback:not(:empty) { position:sticky; top:5rem; z-index:2; padding:.65rem; background:var(--color-paper); border-left:4px solid var(--color-accent) }
+.records .record-feedback:empty { display:none }
+.records label { display:grid; gap:.35rem; font-weight:600; margin-block:.5rem }
+.records input,.records select,.records button:not(.button) { min-width:0; max-width:100%; padding:.55rem .75rem; min-height:44px; border:1px solid var(--color-line); background:var(--color-paper); color:var(--color-ink) }
+.records button:enabled:hover { border-color:var(--color-accent); cursor:pointer }
+.records button:disabled { opacity:.55; cursor:not-allowed }
+.records a { font-weight:700; text-decoration:underline; text-underline-offset:.18rem }
+.records :focus-visible { outline:2px solid var(--color-ink); outline-offset:2px }
+.record-grid,.record-row,.record-answer { display:grid; gap:.8rem; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center }
+.record-wide { grid-column:1/-1 }
+.record-row,.record-answer { border-top:1px solid var(--color-line); padding:.8rem .5rem }
+.record-answer { grid-template-columns:repeat(4,minmax(0,1fr)); white-space:pre-wrap }
+.record-answer small { display:block; font-weight:600 }
+.record-answer[data-change=true] { border-left:4px solid var(--color-accent); background:var(--color-paper) }
+@media(max-width:1050px){
+  .records .ops-counts,.record-grid,.record-answer { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .record-row { grid-template-columns:minmax(0,1fr) }
+}
+@media(max-width:600px){
+  .record-grid,.record-answer { grid-template-columns:minmax(0,1fr); gap:.5rem }
+  .records .ops-counts>div { display:block }
+}

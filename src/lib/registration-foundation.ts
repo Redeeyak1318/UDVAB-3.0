@@ -1,6 +1,6 @@
 export const capabilities = [
   ["view_records","View registrations","Read registration details for the permitted events."],
-  ["manage_records","Manage records","Process corrections, team changes and withdrawals."],
+  ["manage_records","Manage records","Correct records and review members, response edits and contact matches. Requires View registrations."],
   ["decide","Approve or reject","Decide registration applications."],
   ["verify_payment","Verify payments","Review payment evidence and record verification."],
   ["export_records","Export participant information","Download sensitive data for the permitted events."],

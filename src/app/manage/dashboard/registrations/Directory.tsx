@@ -18,9 +18,10 @@ const pageSize = 10;
 function compareTime(a:string|null,b:string|null) {
   return (a ? Date.parse(a) : Infinity) - (b ? Date.parse(b) : Infinity);
 }
-function Menu({item,busy,act,policy,form,count}:{count?:number;form?:string;policy:boolean;item:ManagedRow;busy:boolean;act:(row:ManagedRow,mode:string,label:string)=>void}) {
+function Menu({item,busy,act,policy,form,count,records}:{records:boolean;count?:number;form?:string;policy:boolean;item:ManagedRow;busy:boolean;act:(row:ManagedRow,mode:string,label:string)=>void}) {
   return <RowActions title={item.title}>
     <Link href={registrations+"/"+item.id+"/edit"} prefetch={false}>Edit settings</Link>
+    {records && <Link href={registrations+"/"+item.id+"/records"} prefetch={false}>Participant records</Link>}
     {count!==undefined && <Link href={registrations+"/"+item.id+"/sync"} prefetch={false}>Registration sync</Link>}
     {form && <Link href={registrations+"/"+item.id+"/form"} prefetch={false}>Form mapping</Link>}
     {policy && <Link href={registrations+"/"+item.id+"/policy"} prefetch={false}>Registration policy</Link>}
@@ -34,8 +35,8 @@ function Menu({item,busy,act,policy,form,count}:{count?:number;form?:string;poli
   </RowActions>;
 }
 
-type Props = {counts:Record<string,number>|null;forms:Record<string,string>|null;policies:string[]|null;items:ManagedRow[];now:number;next:number|null;saved:boolean};
-export function Directory({items,now,next,saved,policies,forms,counts}:Props) {
+type Props = {records:string[];counts:Record<string,number>|null;forms:Record<string,string>|null;policies:string[]|null;items:ManagedRow[];now:number;next:number|null;saved:boolean};
+export function Directory({items,now,next,saved,policies,forms,counts,records}:Props) {
   const router = useRouter();
   const [filters,setFilters] = useState(defaults);
   const [page,setPage] = useState(1);
@@ -111,9 +112,10 @@ export function Directory({items,now,next,saved,policies,forms,counts}:Props) {
           <div><span className="desk-tag technical">Event · {publicationLabels[item.effective]}</span>
             <p>{registrationLabels[item.registration]}</p>
             <small>{item.schedule_override || (item.registration_status_override ? "Manual" : "Automatic")}</small>
+            {records.includes(item.id)&&<p><Link className="underline" prefetch={false} href={registrations+"/"+item.id+"/records"}>Participant records</Link></p>}
             {counts?.[item.id]!==undefined && <p><Link className="underline" href={registrations+"/"+item.id+"/sync"} prefetch={false}>{counts[item.id]} imported</Link></p>}
             {forms?.[item.id] && <p><Link className="underline" href={registrations+"/"+item.id+"/form"} prefetch={false}>{forms[item.id]}</Link></p>}</div>
-          <Menu count={counts?.[item.id]} form={forms?.[item.id]} policy={policies?.includes(item.id) ?? false} item={item} busy={busy} act={act}/>
+          <Menu records={records.includes(item.id)} count={counts?.[item.id]} form={forms?.[item.id]} policy={policies?.includes(item.id) ?? false} item={item} busy={busy} act={act}/>
         </article>)}
       {pages>1 && <nav className="ops-bar" aria-label="Registration pages">
         <button disabled={current===1} onClick={()=>setPage(current-1)}>Previous</button>

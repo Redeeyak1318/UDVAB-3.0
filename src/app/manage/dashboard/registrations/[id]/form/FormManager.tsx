@@ -49,7 +49,12 @@ export function FormManager({initial,canSync}:{initial:Workspace;canSync:boolean
   const [input,setInput]=useState("");
   const [preview,show]=useState<{data:Structure;hash:string}|null>(null);
   const [message,report]=useState("");
-  const [dirty,mark]=useState(false);
+  const [edits,edit]=useState<Mapping|null>(null);
+  const f=w.forms.find(x=>x.id===selected);
+  const saved:Mapping=f?initialMapping(f):{members:"later",fields:[]};
+  const m=edits??saved;
+  const dirty=m.members!==saved.members || m.fields.length!==saved.fields.length ||
+    m.fields.some((x,i)=>x.id!==saved.fields[i].id || x.field!==saved.fields[i].field || x.required!==saved.fields[i].required);
   const discardPosition=useRef<number|null>(null);
   useLayoutEffect(()=>{
     if (!dirty && discardPosition.current!==null) {
@@ -62,7 +67,6 @@ export function FormManager({initial,canSync}:{initial:Workspace;canSync:boolean
     const timer=window.setTimeout(()=>report(current=>current===discarded?"":current),3000);
     return ()=>window.clearTimeout(timer);
   },[message]);
-  const [edits,edit]=useState<Mapping|null>(null);
   const [replace,allow]=useState(false);
   const [query,search]=useState("");
   const [filter,filterBy]=useState("");
@@ -70,14 +74,12 @@ export function FormManager({initial,canSync}:{initial:Workspace;canSync:boolean
   const [busy,start]=useTransition();
   const [conflicted,setConflict]=useState(false);
   const [before,remember]=useState<Structure|null>(null);
-  const f=w.forms.find(x=>x.id===selected);
   const c=w.context;
   const path=registrations+"/"+w.id;
   const s=f?.snapshot;
   const last=f?.versions[0];
   const baseline=last?.snapshot??before;
   const delta=s && baseline ? changes(baseline,s):[];
-  const m:Mapping=edits??(f?initialMapping(f):{members:"later",fields:[]});
   const choices=registry(c,m.members);
   const stale=reconcileMembers(m,c);
   function changeMembers(mode:Mapping["members"]) {
@@ -113,16 +115,15 @@ export function FormManager({initial,canSync}:{initial:Workspace;canSync:boolean
     return ()=>{window.removeEventListener("beforeunload",leave);document.removeEventListener("click",navigate,true);};
   },[dirty]);
   function reset(id:string) {
-    select(id);mark(false);edit(null);allow(false);remember(null);go(0);search("");filterBy("");
+    select(id);edit(null);allow(false);remember(null);go(0);search("");filterBy("");
   }
-  function update(mapping:Mapping) {edit(mapping);mark(true);report("");}
+  function update(mapping:Mapping) {edit(mapping);report("");}
   function discard() {
     if (!dirty || busy || conflicted || !f || f.archived) return;
     if (!window.confirm("Discard unsaved mapping changes and return to the last saved state?")) return;
     discardPosition.current=window.scrollY;
     // A null edit uses initialMapping on the same revision without resetting the view.
     edit(null);
-    mark(false);
     report(discarded);
   }
   function restoreConfirmed() {
@@ -177,7 +178,8 @@ export function FormManager({initial,canSync}:{initial:Workspace;canSync:boolean
             if (next && s) {
               remember(s);
               allow(false);
-              if (dirty) edit({members:m.members,fields:next.snapshot.questions.map(q=>
+              if (!dirty) edit(null);
+              else edit({members:m.members,fields:next.snapshot.questions.map(q=>
                 m.fields.find(x=>x.id===q.id)??{id:q.id,field:"",required:false})});
             }
           }

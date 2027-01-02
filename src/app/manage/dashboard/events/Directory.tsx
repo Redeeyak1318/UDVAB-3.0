@@ -16,7 +16,8 @@ import { Poster } from "./Poster";
 const size = 10;
 const actionLabels = { duplicate: "Duplicate", archive: "Archive", restore: "Restore as draft", unpublish: "Unpublish" };
 
-export function Directory({ items, serverNow, next, forms, counts }: {
+export function Directory({ items, serverNow, next, forms, counts, records }: {
+  records:string[];
   counts:Record<string,number>|null;
   forms: Record<string,string>|null;
   items: ManagedRow[]; serverNow: number; next: number | null;
@@ -101,6 +102,7 @@ export function Directory({ items, serverNow, next, forms, counts }: {
             <p>{item.visibility} · {registrationLabels[item.registration]}</p></div>
           <EventActions title={item.title}>
               <Link href={path + "/edit"} prefetch={false}>Edit</Link><Link href={path + "/preview"} prefetch={false}>Preview</Link>
+              {records.includes(item.id)&&<Link href={"/manage/dashboard/registrations/"+item.id+"/records"} prefetch={false}>Participant records</Link>}
               {counts?.[item.id]!==undefined && <Link href={"/manage/dashboard/registrations/"+item.id+"/sync"} prefetch={false}>Registration sync</Link>}
               {forms?.[item.id] && <Link href={"/manage/dashboard/registrations/"+item.id+"/form"} prefetch={false}>Form mapping</Link>}
               <button disabled={busy} onClick={() => act(item, "duplicate")}>Duplicate</button>
