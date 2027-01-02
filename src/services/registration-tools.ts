@@ -13,14 +13,14 @@ export async function gates(){
   }
   return map;
 }
-export type Tools={attendance?:boolean;records?:boolean;notify:boolean;download:boolean;finance:boolean};
+export type Tools={retention?:boolean;attendance?:boolean;records?:boolean;notify:boolean;download:boolean;finance:boolean};
 export async function registrationTools(){
-  await requireOrganizer();
+  const {role}=await requireOrganizer();
   const {data,error}=await (await createClient()).rpc("registration_tools");
   const result:Record<string,Tools>={};
   for(const id of Object.keys(await gates()))result[id]={attendance:true,notify:false,download:false,finance:false};
   if(!error&&object(data)) for(const [id,v] of Object.entries(data)){
-    if(eventId.test(id)&&object(v)) result[id]={...result[id],records:true,notify:v.notify===true,download:v.download===true,finance:v.finance===true};
+    if(eventId.test(id)&&object(v)) result[id]={...result[id],retention:role==="owner",records:true,notify:v.notify===true,download:v.download===true,finance:v.finance===true};
   }
   return result;
 }

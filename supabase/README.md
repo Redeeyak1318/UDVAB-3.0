@@ -93,3 +93,7 @@ Apply `supabase/migrations/015_registration_notifications_exports.sql` once afte
 ## 016 · QR passes and attendance
 
 After 015 review grants, then apply `supabase/migrations/016_registration_attendance.sql` once. Run `supabase/manual/verification.sql` and `supabase/manual/verify_registration_attendance.sql` for read-only checks. See [attendance setup and recovery](manual/registration-attendance.md) for browser packages, operator access, expiry and the separate disposable-only test. No new secrets or background tasks.
+
+## 017 · Owner registration privacy
+
+After 016 apply `supabase/migrations/017_registration_retention.sql` once. Then run `supabase/manual/verification.sql` and `supabase/manual/verify_registration_retention.sql` for read-only checks. No registration is processed at installation. Review [the retention runbook](manual/registration-retention.md) for the Vault key lifecycle, manual confirmation, external copies and isolated testing. Never run `supabase/manual/test_registration_retention.sql` on production or shared data.

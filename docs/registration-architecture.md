@@ -32,7 +32,7 @@ This is the authoritative registration roadmap. Phase 06A controls public regist
 | 06B.4 | Payments, approvals, capacity and waitlists | Planned |
 | 06B.5 | Notifications and exports | Planned |
 | 06B.6 | Registration IDs, QR passes and attendance | Source implemented · verify 016 |
-| 06B.7 | Retention, privacy and integration | Planned |
+| 06B.7 | Retention, privacy and integration | Source implemented · verify 017 |
 | 07 | Participant authentication and dashboard | Planned |
 
 ## Foundation contract
@@ -110,3 +110,9 @@ See [installation and recovery](../supabase/manual/registration-notifications-ex
 ## Phase 06B.6 · QR passes and attendance
 
 The registration UUID is the reference, never an authorization credential. Private entry_passes stores only a digest of the random credential. Private entry_visits retains each check-in and any subsequent reversal. The visit UUID doubles as a retry key and the exact reversal target. Membership occupant UUIDs separate replacement history from current team attendance. Each mutation takes the management lock, event lock, policy and registration locks, then membership and pass locks. The live decision projection and verified account check remain authoritative. No participant account creation or pass distribution is included. See [the attendance runbook](../supabase/manual/registration-attendance.md).
+
+## Phase 06B.7 · Owner-controlled retention
+
+The Owner reviews completed events manually, optionally after a per-event delay. A signed server operation binds one short-lived preview to the current Owner session, policy, event and registration state. Each explicit confirmation covers one registration including all members, or at most 25 eligible registrations. No automatic deletion occurs. Anonymization removes scoped operational rows, retains restricted aggregate counts and preserves reserved capacity. Current operational counts exclude erased entries.
+
+Import suppression uses a dedicated pinned Vault key and stable form/response identity. It survives mapping and connection changes. Suppression tags, disconnected audit references, operational sync digests and small-group totals remain potentially linkable. Do not promise complete anonymity. Supabase Auth users, original Google responses and external copies remain outside this operation. Future participant views must never restore erased records from cached identity links. See [retention controls, limitations and verification](../supabase/manual/registration-retention.md).
