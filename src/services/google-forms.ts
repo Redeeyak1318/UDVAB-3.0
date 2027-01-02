@@ -1,4 +1,7 @@
 import "server-only";
+import { request } from "node:https";
+import { editorId, structure } from "@/lib/google/structure";
+import type { failures, Structure } from "@/lib/google/mapping";
 import { createHash } from "node:crypto";
 import { formsClient, FormsFailure, refreshForms, checkIdentity } from "@/lib/google/forms-oauth";
 import { requireOwner } from "./team";
@@ -45,5 +48,51 @@ export async function formsConnection(force=false):Promise<Connection> {
     if (!(error instanceof FormsFailure)) return "unavailable";
     if (error.reason==="identity" || error.reason==="scopes") return "required";
     return error.reason;
+  }
+}
+
+type Retrieval = {snapshot:Structure} | {failure:keyof typeof failures};
+
+// Only called after the event workspace RPC has authorized this request.
+// The server resolves every delegated ID from an approved connection.
+export async function fetchStructure(id:string):Promise<Retrieval> {
+  if (editorId(id)!==id) return {failure:"invalid"};
+  try {
+    const grant=await verifiedGrant(false);
+    const keys="questionId,required,textQuestion,choiceQuestion(type,options(value,isOther,goToAction,goToSectionId)),dateQuestion,timeQuestion,fileUploadQuestion(maxFiles),rowQuestion";
+    const mask="formId,info(title),responderUri,revisionId,settings(emailCollectionType),publishSettings,"+
+      "items(itemId,title,pageBreakItem,questionItem(question("+keys+")),questionGroupItem(questions("+keys+"),grid(columns(type,options(value,isOther)))))";
+    return await new Promise<Retrieval>(resolve=>{
+      const unavailable=()=>resolve({failure:"unavailable"});
+      const req=request("https://forms.googleapis.com/v1/forms/"+id+"?fields="+encodeURIComponent(mask),{
+        signal:AbortSignal.timeout(12000),headers:{Authorization:"Bearer "+grant.access}
+      },res=>{
+        let body="";
+        res.setEncoding("utf8");
+        res.on("error",unavailable);
+        res.on("data",(chunk:string)=>{
+          body+=chunk;
+          if (body.length>1500000) {resolve({failure:"malformed"});res.destroy();}
+        });
+        res.on("end",()=>{
+          switch (res.statusCode) {
+            case 200:
+              try {resolve({snapshot:structure(JSON.parse(body),id)});}
+              catch {resolve({failure:"malformed"});}
+              return;
+            case 401: cached=undefined; resolve({failure:"authorization"});return;
+            case 403: resolve({failure:/rateLimitExceeded|quotaExceeded|RESOURCE_EXHAUSTED|userRateLimitExceeded/i.test(body)?"quota":"permission"});return;
+            case 404: case 410: resolve({failure:"lost"});return;
+            case 400: resolve({failure:"invalid"});return;
+            case 429: resolve({failure:"quota"});return;
+            default: unavailable();
+          }
+        });
+      });
+      req.on("error",unavailable);
+      req.end();
+    });
+  } catch(error) {
+    return {failure:error instanceof FormsFailure && error.reason!=="unavailable" ? "authorization":"unavailable"};
   }
 }

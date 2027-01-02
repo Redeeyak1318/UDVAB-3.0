@@ -9,7 +9,7 @@ import { registrations } from "@/components/dashboard/navigation";
 import { displayTime, type OrganizerEvent, type Outcome } from "@/lib/events/management";
 import { updateRegistration } from "./actions";
 
-export function Editor(props:{event:OrganizerEvent;formUrl:string}) {
+export function Editor(props:{event:OrganizerEvent;locked:boolean;formUrl:string}) {
   const [{event,formUrl}] = useState(props);
   const [feedback,setFeedback] = useState<Outcome>();
   const [busy,setBusy] = useState(false);
@@ -58,7 +58,7 @@ export function Editor(props:{event:OrganizerEvent;formUrl:string}) {
     <form className="ops-edit" onSubmit={submit} onChange={dirty} noValidate autoComplete="off">
       <fieldset disabled={busy}>
         <section className="desk-panel ops-fields"><h2>Registration</h2>
-          <RegistrationFields event={event} formUrl={formUrl} feedback={feedback} dirty={dirty}/>
+          <RegistrationFields locked={props.locked} event={event} formUrl={formUrl} feedback={feedback} dirty={dirty}/>
         </section>
         <section className="desk-panel ops-fields"><h2>Participation</h2>
           <RegistrationFields participation event={event} feedback={feedback} dirty={dirty}/>

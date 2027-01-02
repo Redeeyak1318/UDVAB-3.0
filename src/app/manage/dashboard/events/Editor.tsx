@@ -42,7 +42,7 @@ function Entries({ name, label, initial, dirty }: {
   </div>;
 }
 
-type Props = { event: OrganizerEvent | null; categories: string[]; slugs: string[]; formUrl: string };
+type Props = { event: OrganizerEvent | null; categories: string[]; slugs: string[]; locked?: boolean; formUrl: string };
 
 export function Editor(props: Props) {
   // Keep the revision and original values together across background dashboard refreshes.
@@ -239,7 +239,7 @@ export function Editor(props: Props) {
         </section>
         <section className="desk-panel ops-fields">
           <h2>Registration</h2>
-          <RegistrationFields formUrl={formUrl} event={event} feedback={feedback} dirty={dirty} />
+          <RegistrationFields locked={props.locked} formUrl={formUrl} event={event} feedback={feedback} dirty={dirty} />
         </section>
         <section className="desk-panel ops-fields">
           <h2>Coordinator</h2>

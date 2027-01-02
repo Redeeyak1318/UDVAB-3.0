@@ -47,7 +47,8 @@ export async function editEvent(id: string) {
   if (!event) notFound();
   const { data, error } = await db.rpc("editor_form", { event_id: id });
   if (error || (data !== null && typeof data !== "string")) throw new Error("Could not load the registration settings");
-  return { event, formUrl: data ?? "" };
+  const lock = await db.rpc("form_link_locked",{target:id});
+  return { event, formUrl: data ?? "", locked: lock.data===true };
 }
 
 async function status(db: EventDB, event: EventSummary, now: number): Promise<ManagedRow> {

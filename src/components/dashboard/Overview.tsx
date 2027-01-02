@@ -28,6 +28,16 @@ function Metrics({ items }: { items: Metric[] }) {
 
 const actions = new Map<string, string>([
   ["registration_permissions.update","Registration permissions updated"],
+  ["registration_forms.create_approve","Form connection approved"],
+  ["registration_forms.restore_approve","Form connection restored"],
+  ["registration_forms.activate","Form activated"],
+  ["registration_forms.replace","Form replaced"],
+  ["registration_forms.archive","Form disconnected"],
+  ["registration_forms.confirm","Mapping confirmed"],
+  ["registration_forms.structure_review","Form structure changed"],
+  ["registration_forms.draft","Mapping draft saved"],
+  ["registration_forms.refresh","Form checked"],
+  ["registration_forms.failure","Form check failed"],
   ["registration_settings.update","Registration policy updated"],
   ["admin_members.bootstrap", "Initial owner assigned"], ["admin_members.insert", "Administrator added"],
   ["admin_members.role_change", "Organizer role changed"], ["admin_members.revoke", "Administrator access revoked"],
@@ -53,7 +63,7 @@ function QuickActions({ owner }: { owner: boolean }) {
   </section>;
 }
 
-export function Overview({ data, name }: { data: Awaited<ReturnType<typeof dashboardOverview>>; name: string }) {
+export function Overview({ data, name, formSummary }: { formSummary:{total:number;ready:number}|null; data: Awaited<ReturnType<typeof dashboardOverview>>; name: string }) {
   const { total, live, drafts, open, upcoming, announcements, admin, events, updates } = data;
   const metrics: Metric[] = [
     ["Total events", total, CalendarDays], ["Published events", live, CheckCheck],
@@ -67,6 +77,9 @@ export function Overview({ data, name }: { data: Awaited<ReturnType<typeof dashb
       <time className="technical" dateTime={data.now}>{date.format(Date.parse(data.now))} · IST</time>
     </div>
     <Metrics items={metrics} />
+    {formSummary && <p className="technical"><Link href={registrations} prefetch={false}>
+      Google Forms · {formSummary.ready} mappings ready at last check / {formSummary.total} authorized events →
+    </Link></p>}
     <div className="desk-panels">
       <section className="desk-panel">
         <h2>Upcoming events</h2>

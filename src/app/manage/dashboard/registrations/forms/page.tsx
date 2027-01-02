@@ -37,7 +37,7 @@ export default async function FormsPage({searchParams}:PageProps<"/manage/dashbo
   const message = setup && typeof result==="string" && messages.get(result);
   return <>
     <header className="ops-bar"><h1>Google Forms <IndustrialStripes /></h1>
-      <Link href={registrations}>Back to registrations</Link>
+      <Link href={registrations}>Choose an event to map</Link>
     </header>
     <p className="ops-help break-all">Dedicated account · {formsAccount}</p>
     {message && <p className="ops-note" role="status">{message}</p>}

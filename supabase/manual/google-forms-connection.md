@@ -1,5 +1,7 @@
 # Google Forms connection · Phase 06B.2A
 
+For event linking after authorization see [Phase 06B.2B](registration-forms.md). It uses the same grant for read-only metadata. Its separate server signing key authorizes database writes only.
+
 Only the active Owner manages the connection under Registrations → Google Forms connection. The existing organizer login and Gmail sender are independent. No migration, form ID, response import or participant access is needed.
 
 ## Google Cloud and local configuration

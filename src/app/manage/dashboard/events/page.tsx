@@ -1,3 +1,4 @@
+import { formDirectory } from "@/services/form-mapping";
 import { eventDirectory } from "@/services/managed-events";
 import { Directory } from "./Directory";
 import Link from "next/link";
@@ -8,7 +9,7 @@ import { effectivePublications, publicationLabels, root } from "@/lib/events/man
 export const metadata = { title: "Manage events | UDVAB 3.0" };
 
 export default async function EventsPage() {
-  const { items, serverNow } = await eventDirectory();
+  const [{ items, serverNow },forms] = await Promise.all([eventDirectory(),formDirectory()]);
   const next = items.reduce<number | null>((earliest, { nextChange }) =>
     nextChange !== null && (earliest === null || nextChange < earliest) ? nextChange : earliest, null);
   return <>
@@ -24,6 +25,6 @@ export default async function EventsPage() {
       })}
     </dl>
     <p className="ops-help">Scheduled events count as published from release until expiry. All times are in IST.</p>
-    <Directory items={items} serverNow={serverNow} next={next} />
+    <Directory forms={forms} items={items} serverNow={serverNow} next={next} />
   </>;
 }

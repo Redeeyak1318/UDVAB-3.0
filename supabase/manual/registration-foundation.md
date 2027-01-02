@@ -2,6 +2,8 @@
 
 Read the [architecture](../../docs/registration-architecture.md) and [Phase 06A checklist](registrations.md). No Google services, new credentials, dependencies, buckets or participant accounts are needed.
 
+For installations through 010, follow [Phase 06B.2B installation and checks](registration-forms.md) before running the current general verifier. The foundation verifier supports both schemas. The permissions below describe 010. Migration 011 enables manage_forms for approved event sources only.
+
 ## Installation order
 
 1. Confirm migrations 001–009 have already committed, including the corrected schedule trigger, and previous verification passed. Back up the target and try this first on a disposable staging project with the same schema and roles. Keep udvab_private outside exposed API schemas. Use the same trusted migration owner. Do not repeat bootstrap.

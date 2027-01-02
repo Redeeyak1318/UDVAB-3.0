@@ -9,6 +9,7 @@ import { DateTimeInput } from "./DateTimeInput";
 type Props = {
   event: OrganizerEvent | null;
   feedback?: Outcome | null;
+  locked?:boolean;
   dirty: () => void;
 } & ({ participation: true } | { participation?: false; formUrl: string });
 
@@ -20,7 +21,7 @@ export function RegistrationFields(props: Props) {
     return message && <small role="alert">{message}</small>;
   }
   function input(name: string, label: string, initial?: string | number | null, type = "text") {
-    return <div><TextInput label={label} name={name} type={type} defaultValue={initial ?? ""}
+    return <div><TextInput readOnly={name==="registration_url" && props.locked} label={label} name={name} type={type} defaultValue={initial ?? ""}
       aria-invalid={!!feedback?.errors?.[name]} step={type === "number" && name === "registration_fee" ? "0.01" : undefined} />
       {error(name)}</div>;
   }
@@ -52,7 +53,7 @@ export function RegistrationFields(props: Props) {
       <option value="">Automatic</option>
       {Object.entries(registrationLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}
     </Select>{error("registration_status_override")}</div>
-    <div className="ops-wide">{input("registration_url","Google Forms responder URL",formUrl,"url")}</div>
+    <div className="ops-wide">{input("registration_url","Google Forms responder URL",formUrl,"url")}{props.locked && <p className="ops-help">Connected form. Only the Owner can replace this URL through Form mapping.</p>}</div>
     {date("registration_opens_at","Opens · IST",event?.registration_opens_at)}
     {date("registration_deadline","Deadline · IST",event?.registration_deadline)}
     <p className="ops-wide ops-help">Automatic opening requires both times and a valid form. For no deadline, select Registration Open. A future opening still applies.</p>

@@ -1,0 +1,24 @@
+@layer components {
+  .form-map, .form-map fieldset, .form-map .desk-panel {
+    display:grid; grid-template-columns:minmax(0,1fr); gap:var(--gap);
+    min-width:0; overflow-wrap:anywhere;
+  }
+  .form-map .desk-panel {align-content:start}
+  .form-map article {border-top:1px solid var(--color-line); padding-top:1rem}
+  .form-map summary {cursor:pointer; font-weight:700; padding-block:.65rem}
+  .form-map li {margin:.4rem 0; border-left:2px solid var(--color-line); padding-left:.65rem}
+  .form-map select,.form-map input {max-width:100%; min-width:0}
+  .form-map button {width:fit-content; max-width:100%; padding:.7rem .9rem; border:1px solid var(--color-ink); font-weight:600}
+  .form-map .map-error {color:var(--rust)}
+  .form-map .mapping-actions {gap:.5rem}
+  .form-map .mapping-actions > :first-child {margin-right:0}
+  .form-map .mapping-actions .ops-actions > button {padding:.65rem}
+  .form-map .mapping-actions [popover] button {border:0; text-align:left; white-space:normal}
+  .form-map .map-status button {padding:.5rem; margin:.25rem; min-height:2.75rem}
+  .form-map .map-status button:not(.button) {color:inherit; border-color:currentColor}
+  .form-map .map-status .button {color:var(--color-ink); background:var(--color-accent)}
+  .form-map .map-status .button:is(:hover,:focus-visible) {background:var(--color-paper); color:var(--color-ink)}
+  .form-map .map-status:not(:empty) {position:sticky; top:5rem; z-index:2; background:var(--color-ink); color:var(--color-paper); border-left:4px solid var(--color-accent); padding:.75rem}
+  .form-map .ops-check {display:flex; align-items:center; gap:.6rem; padding-block:.7rem}
+  .form-map .ops-check input {flex:none}
+}
